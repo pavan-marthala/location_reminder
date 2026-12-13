@@ -1,5 +1,6 @@
 package com.example.reminders
 
+import android.app.AlarmManager
 import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -64,6 +65,12 @@ class MainActivity : FlutterActivity() {
                 "openOppoAppBatterySettings" -> {
                     result.success(openOppoAppBatterySettings())
                 }
+                "canScheduleExactAlarms" -> {
+                    result.success(canScheduleExactAlarms())
+                }
+                "openExactAlarmSettings" -> {
+                    result.success(openExactAlarmSettings())
+                }
                 else -> {
                     result.notImplemented()
                 }
@@ -114,6 +121,29 @@ class MainActivity : FlutterActivity() {
             longitude = longitude,
             radiusMeters = radius,
         )
+    }
+
+    private fun canScheduleExactAlarms(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val alarmManager = getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+            return alarmManager?.canScheduleExactAlarms() ?: false
+        }
+        return true
+    }
+
+    private fun openExactAlarmSettings(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return try {
+                val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+                startActivity(intent)
+                true
+            } catch (e: Exception) {
+                openApplicationDetails()
+            }
+        }
+        return true
     }
 
     private fun isIgnoringBatteryOptimizations(): Boolean {

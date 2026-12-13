@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:reminders/core/di/injection.dart';
 import 'package:reminders/core/services/background_service.dart';
 import 'package:reminders/core/services/geofence_fingerprint.dart';
@@ -160,6 +161,45 @@ class MonitoringCoordinatorImpl implements MonitoringCoordinator {
     bool force = false,
   }) async {
     try {
+      // Keep the native watchdog armed while a snooze is pending even when
+      // no reminder is fence-monitorable: if the OEM kills the isolate, the
+      // watchdog respawn is what fires the snooze timer (the OS-scheduled
+      // snooze notification alone proved unreliable on ColorOS). The next
+      // tick is also aligned to the earliest snooze expiry so a 2-minute
+      // snooze does not surface at the next 5-minute cadence tick.
+      final now = DateTime.now();
+      final pendingSnoozeExpiries = reminders
+          .where(
+            (r) =>
+                r.isEnabled &&
+                r.status == 'snoozed' &&
+                r.snoozedUntil != null &&
+                r.snoozedUntil!.isAfter(now),
+          )
+          .map((r) => r.snoozedUntil!)
+          .toList();
+      final hasPendingSnooze = pendingSnoozeExpiries.isNotEmpty;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool(
+          'watchdog_keep_alive',
+          explicitlyEnabled && hasPendingSnooze,
+        );
+        if (explicitlyEnabled && hasPendingSnooze) {
+          final earliest = pendingSnoozeExpiries.reduce(
+            (a, b) => a.isBefore(b) ? a : b,
+          );
+          await prefs.setInt(
+            'watchdog_next_at_ms',
+            earliest.millisecondsSinceEpoch,
+          );
+        } else {
+          await prefs.remove('watchdog_next_at_ms');
+        }
+      } catch (e) {
+        debugPrint('[COORDINATOR] watchdog snooze state write failed: $e');
+      }
+
       final geofenceService = getIt<GeofenceService>();
       if (!explicitlyEnabled) {
         await geofenceService.clearAll();
@@ -171,7 +211,12 @@ class MonitoringCoordinatorImpl implements MonitoringCoordinator {
           reminders.where(GeofenceFingerprint.isMonitorable).toList();
       final fingerprint = GeofenceFingerprint.compute(active);
 
-      if (!force && fingerprint == _lastSyncedFingerprint) {
+      // Even with an unchanged fingerprint, a pending snooze must reach the
+      // native clear/schedule path so the watchdog arms (see flag write
+      // above); the fingerprint alone does not capture that state.
+      if (!force &&
+          fingerprint == _lastSyncedFingerprint &&
+          !(active.isEmpty && hasPendingSnooze)) {
         debugPrint('[COORDINATOR] Geofence fingerprint unchanged, skipping sync');
         return;
       }

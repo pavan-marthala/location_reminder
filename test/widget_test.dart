@@ -103,6 +103,8 @@ class MockPermissionValidationService implements PermissionValidationService {
   Future<bool> isLocationAlwaysGranted() async => true;
   @override
   Future<bool> isNotificationGranted() async => true;
+  @override
+  Future<bool> isExactAlarmGranted() async => true;
 }
 
 class MockSettingsService implements SettingsService {

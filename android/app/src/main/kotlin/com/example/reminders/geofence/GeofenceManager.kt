@@ -125,6 +125,7 @@ object GeofenceManager {
         onDone: (error: String?) -> Unit = {},
     ) {
         save(context, specs)
+        MonitoringWatchdogReceiver.schedule(context)
         val pendingIntent = pendingIntent(context)
         val geofencingClient = client(context)
 
@@ -187,6 +188,7 @@ object GeofenceManager {
 
     fun clear(context: Context) {
         save(context, emptyList())
+        MonitoringWatchdogReceiver.schedule(context)
         client(context).removeGeofences(pendingIntent(context))
     }
 

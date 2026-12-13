@@ -39,7 +39,7 @@ class BackgroundServiceImpl implements BackgroundService {
       _backgroundUpdatesController.stream;
 
   /// Dedicated channel for the persistent foreground service notification.
-  /// This is separate from the alarm_channel used for user-facing notifications.
+  /// This is separate from the alarm channel used for user-facing notifications.
   static const String _foregroundChannelId = 'foreground_service_channel';
   static const String _foregroundChannelName = 'Background Location Monitor';
   static const String _foregroundChannelDesc =
@@ -442,12 +442,13 @@ void onStart(ServiceInstance service) async {
         .get();
     final title = rows.isEmpty ? 'Reminder' : rows.first.title;
 
-    final prefs = await SharedPreferences.getInstance();
-    final vibrate = prefs.getBool('vibration_enabled') ?? true;
-    await showAlarmNotification(
-      reminderId: pendingId,
-      reminderTitle: title,
-      vibrate: vibrate,
+    // The native receiver already posted the alarm notification for this
+    // arrival (same id, bundled sound). Re-posting here would restart the
+    // sound; instead just signal the UI, and AlarmPage cancels the
+    // notification before starting its looping audio (Decision 8).
+    debugPrint(
+      '[GEOFENCE] Native alarm already presented for $pendingId; '
+      'signalling UI without re-posting',
     );
 
     service.invoke('update', {

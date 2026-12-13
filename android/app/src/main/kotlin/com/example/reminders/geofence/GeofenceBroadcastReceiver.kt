@@ -45,6 +45,9 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
                 "Target entered for reminder ${target.first}",
             )
             PendingTrigger.set(context, target.first)
+            val title = GeofenceManager.load(context)
+                .firstOrNull { it.id == target.first }?.title ?: "Reminder"
+            AlarmNotifier.show(context, target.first, title)
         } else {
             val approachId = triggered.first().first
             Log.i(TAG, "Approach geofence entered for reminder $approachId")
@@ -55,6 +58,7 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
         }
 
         startMonitorService(context)
+        MonitoringWatchdogReceiver.schedule(context)
     }
 
     /**

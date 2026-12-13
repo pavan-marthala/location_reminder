@@ -164,6 +164,11 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
     _reminderWatcher?.cancel();
     _clockTimer?.cancel();
     _animationController.dispose();
+    // Back-gesture/system pop bypasses _onDismiss/_onSnooze/_autoClose; never
+    // leave the looping player running with no screen to stop it from.
+    unawaited(
+      getIt<AlarmService>().stopAlarm().catchError((Object _) {}),
+    );
     super.dispose();
   }
 

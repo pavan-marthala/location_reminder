@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reminders/core/routes/app_routes.dart';
 import 'package:reminders/core/theme/app_theme.dart';
@@ -27,7 +26,6 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env");
   await configureDependencies();
 
   // Initialize Core Services during bootstrap to register channels and prevent crashes
@@ -52,6 +50,17 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final GoRouter _goRouter;
+
+  /// Reminder ids with an alarm push in flight or already on screen. The
+  /// backgroundUpdates stream repeats triggered events (observed on device),
+  /// and the route-state check alone missed duplicates, stacking AlarmPages.
+  final Set<int> _alarmPushInFlight = {};
+
+  /// Triggered event that arrived before the first frame (cold start): the
+  /// push would be lost, so queue it and flush from the post-frame callback.
+  int? _queuedAlarmId;
+  String? _queuedAlarmTitle;
+  bool _routerReady = false;
   @override
   void initState() {
     WidgetsBinding.instance.addObserver(this);
@@ -65,8 +74,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         final isValidation = state.matchedLocation == AppRoutes.validation;
         final isAlarm = state.matchedLocation == AppRoutes.alarm;
 
-        // Bypass for alarm route so full screen intents or routing test navigations are allowed immediately
-        if (isAlarm) {
+        // Bypass for alarm route so full screen intents or routing test navigations are allowed immediately.
+        // Also bypass while an alarm push is queued/in-flight: during a cold
+        // start the bootstrap redirect can re-evaluate before the push
+        // settles (matchedLocation still reports splash/home) and would
+        // replace the stack, discarding the alarm page (observed on device).
+        if (isAlarm || _queuedAlarmId != null || _alarmPushInFlight.isNotEmpty) {
           return null;
         }
 
@@ -111,19 +124,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           final id = event['reminderId'] as int?;
           final title = event['reminderTitle'] as String?;
           if (id != null) {
-            final routeState = _goRouter.routerDelegate.currentConfiguration;
-            final isAlreadyAlarm = routeState.routes.any(
-              (route) => route is GoRoute && route.path == AppRoutes.alarm,
-            );
-            if (isAlreadyAlarm) {
-              debugPrint("[MAIN] Already on AlarmPage, skipping push");
-            } else {
-              debugPrint("[MAIN] Opening AlarmPage");
-              _goRouter.push(
-                AppRoutes.alarm,
-                extra: {'id': id, 'title': title ?? 'Reminder'},
-              );
-            }
+            _openAlarm(id, title);
           }
         }
       }
@@ -131,9 +132,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _openPendingAlarmFromNotification(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _routerReady = true;
+      _flushQueuedAlarm();
+      _openPendingAlarmFromNotification();
+    });
   }
 
   @override
@@ -150,27 +153,68 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           forceGeofenceResync: true,
         )
         .catchError((Object e) {
-      debugPrint('[MAIN] Resume monitoring recovery failed: $e');
-    });
+          debugPrint('[MAIN] Resume monitoring recovery failed: $e');
+        });
 
     _openPendingAlarmFromNotification();
+  }
+
+  /// Opens the alarm screen exactly once per reminder. Duplicate triggered
+  /// events (the isolate re-emits them) are dropped while a push is in flight
+  /// or the route is already present; events arriving before the first frame
+  /// are queued instead of lost.
+  void _openAlarm(int id, String? title) {
+    if (!_routerReady) {
+      _queuedAlarmId = id;
+      _queuedAlarmTitle = title;
+      debugPrint('[MAIN] Alarm for $id arrived before router ready; queued');
+      return;
+    }
+    if (_alarmPushInFlight.contains(id)) {
+      debugPrint('[MAIN] Alarm for $id already opening, skipping duplicate');
+      return;
+    }
+    final routeState = _goRouter.routerDelegate.currentConfiguration;
+    final isAlreadyAlarm = routeState.routes.any(
+      (route) => route is GoRoute && route.path == AppRoutes.alarm,
+    );
+    if (isAlreadyAlarm) {
+      debugPrint('[MAIN] Already on AlarmPage, skipping push');
+      return;
+    }
+    _alarmPushInFlight.add(id);
+    debugPrint('[MAIN] Opening AlarmPage');
+    try {
+      _goRouter
+          .push(AppRoutes.alarm, extra: {'id': id, 'title': title ?? 'Reminder'})
+          .then((_) => _alarmPushInFlight.remove(id))
+          .catchError((Object e) {
+        _alarmPushInFlight.remove(id);
+        debugPrint('[MAIN] Alarm push failed for $id: $e');
+      });
+    } catch (e) {
+      _alarmPushInFlight.remove(id);
+      debugPrint('[MAIN] Alarm push failed for $id: $e');
+    }
+  }
+
+  void _flushQueuedAlarm() {
+    final id = _queuedAlarmId;
+    if (id == null) return;
+    final title = _queuedAlarmTitle;
+    _queuedAlarmId = null;
+    _queuedAlarmTitle = null;
+    _openAlarm(id, title);
   }
 
   /// A full-screen alarm notification may have launched the app from a killed
   /// state. Open the alarm screen once the router is ready.
   void _openPendingAlarmFromNotification() {
     if (!mounted) return;
-    final reminderId =
-        getIt<NotificationService>().takePendingLaunchReminderId();
+    final reminderId = getIt<NotificationService>()
+        .takePendingLaunchReminderId();
     if (reminderId == null || reminderId <= 0) return;
-    try {
-      _goRouter.push(
-        AppRoutes.alarm,
-        extra: {'id': reminderId, 'title': 'Reminder'},
-      );
-    } catch (e) {
-      debugPrint('[MAIN] Could not open alarm from notification: $e');
-    }
+    _openAlarm(reminderId, 'Reminder');
   }
 
   @override

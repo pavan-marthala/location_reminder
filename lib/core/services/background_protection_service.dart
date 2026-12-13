@@ -47,6 +47,10 @@ class ProtectionStatus {
   final bool oemReviewNeeded;
   final bool isForegroundServiceRunning;
 
+  /// Exact-alarm access lets the watchdog wake precisely; when denied the
+  /// watchdog degrades to allow-while-idle cadence instead of failing.
+  final bool isExactAlarmGranted;
+
   const ProtectionStatus({
     required this.overallState,
     required this.isBatteryOptimizationExempt,
@@ -55,6 +59,7 @@ class ProtectionStatus {
     required this.isOppoOrColorOS,
     required this.oemReviewNeeded,
     required this.isForegroundServiceRunning,
+    this.isExactAlarmGranted = true,
   });
 }
 
@@ -66,6 +71,8 @@ abstract class BackgroundProtectionService {
   Future<bool> openApplicationDetails();
   Future<bool> openOppoAutoLaunchSettings();
   Future<bool> openOppoAppBatterySettings();
+  Future<bool> canScheduleExactAlarms();
+  Future<bool> openExactAlarmSettings();
   Future<ProtectionStatus> getProtectionStatus();
 }
 
@@ -201,6 +208,32 @@ class BackgroundProtectionServiceImpl implements BackgroundProtectionService {
   }
 
   @override
+  Future<bool> canScheduleExactAlarms() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return true;
+    try {
+      final result = await _channel.invokeMethod<bool>('canScheduleExactAlarms');
+      final granted = result ?? false;
+      _log('BACKGROUND_PROTECTION', 'EXACT_ALARM_STATUS: granted=$granted');
+      return granted;
+    } catch (e) {
+      _log('BACKGROUND_PROTECTION', 'EXACT_ALARM_CHECK_ERROR: $e');
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> openExactAlarmSettings() async {
+    _log('BACKGROUND_PROTECTION', 'OPENING_EXACT_ALARM_SETTINGS');
+    try {
+      final res = await _channel.invokeMethod<bool>('openExactAlarmSettings');
+      return res ?? false;
+    } catch (e) {
+      _log('BACKGROUND_PROTECTION', 'EXACT_ALARM_SETTINGS_ERROR: $e');
+      return openApplicationDetails();
+    }
+  }
+
+  @override
   Future<ProtectionStatus> getProtectionStatus() async {
     final deviceInfo = await getDeviceInfo();
     if (deviceInfo.isOppoOrColorOS) {
@@ -216,6 +249,8 @@ class BackgroundProtectionServiceImpl implements BackgroundProtectionService {
         await _notificationService.areNotificationsEnabled();
 
     final isForegroundServiceRunning = await _backgroundService.isRunning();
+
+    final isExactAlarmGranted = await canScheduleExactAlarms();
 
     final oemReviewNeeded = deviceInfo.isOppoOrColorOS;
 
@@ -236,6 +271,7 @@ class BackgroundProtectionServiceImpl implements BackgroundProtectionService {
       isOppoOrColorOS: deviceInfo.isOppoOrColorOS,
       oemReviewNeeded: oemReviewNeeded,
       isForegroundServiceRunning: isForegroundServiceRunning,
+      isExactAlarmGranted: isExactAlarmGranted,
     );
   }
 }

@@ -52,6 +52,7 @@ class FakeNotificationService implements NotificationService {
 
 class FakeBackgroundProtectionService implements BackgroundProtectionService {
   bool exempt = true;
+  bool exactAlarmsGranted = true;
 
   @override
   Future<bool> isIgnoringBatteryOptimizations() async => exempt;
@@ -73,6 +74,10 @@ class FakeBackgroundProtectionService implements BackgroundProtectionService {
   Future<bool> openOppoAutoLaunchSettings() async => true;
   @override
   Future<bool> openOppoAppBatterySettings() async => true;
+  @override
+  Future<bool> canScheduleExactAlarms() async => exactAlarmsGranted;
+  @override
+  Future<bool> openExactAlarmSettings() async => true;
   @override
   Future<ProtectionStatus> getProtectionStatus() async => ProtectionStatus(
         overallState: ProtectionOverallState.protected,
@@ -133,5 +138,17 @@ void main() {
   test('not ready without battery optimisation exemption', () async {
     protection.exempt = false;
     expect(await service.isAppReady(), isFalse);
+  });
+
+  test('exact alarm access is reported but does not block readiness', () async {
+    protection.exactAlarmsGranted = false;
+    expect(await service.isExactAlarmGranted(), isFalse);
+    // The watchdog degrades to allow-while-idle cadence instead of failing,
+    // so readiness stays true when every hard gate passes.
+    expect(await service.isAppReady(), isTrue);
+  });
+
+  test('exact alarm granted is reported', () async {
+    expect(await service.isExactAlarmGranted(), isTrue);
   });
 }

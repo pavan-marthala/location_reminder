@@ -33,6 +33,10 @@ object FlutterPrefs {
         return prefs(context).all[PREFIX + key] as? String
     }
 
+    fun readBool(context: Context, key: String): Boolean? {
+        return prefs(context).all[PREFIX + key] as? Boolean
+    }
+
     fun remove(context: Context, key: String) {
         prefs(context).edit().remove(PREFIX + key).apply()
     }

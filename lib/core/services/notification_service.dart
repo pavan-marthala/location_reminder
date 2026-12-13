@@ -72,13 +72,19 @@ class NotificationServiceImpl implements NotificationService {
       }
     }
 
-    // Create high importance Android channel
+    // Create high importance Android channel. The bundled raw sound and alarm
+    // audio attributes mirror the native channel created by AlarmNotifier, so
+    // Dart-posted and native-posted alarms sound identical. (Android channels
+    // are immutable after first creation; existing installs keep the sound
+    // their channel was created with.)
     final androidChannel = const AndroidNotificationChannel(
       _channelId,
       _channelName,
       description: _channelDescription,
       importance: Importance.max,
       playSound: true,
+      sound: RawResourceAndroidNotificationSound('daybreak'),
+      audioAttributesUsage: AudioAttributesUsage.alarm,
     );
 
     await _localNotifications

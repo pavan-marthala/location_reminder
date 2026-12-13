@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:reminders/core/di/injection.dart';
 import 'package:reminders/core/services/background_service.dart';
 import 'package:reminders/core/services/geofence_service.dart';
@@ -141,6 +142,8 @@ class FakeGeofenceService implements GeofenceService {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeReminderRepository repository;
   late FakeBackgroundService background;
   late FakeGeofenceService geofence;
@@ -150,6 +153,7 @@ void main() {
       Future<void>.delayed(const Duration(milliseconds: 600));
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     repository = FakeReminderRepository();
     background = FakeBackgroundService();
     geofence = FakeGeofenceService();
@@ -208,6 +212,32 @@ void main() {
     );
 
     expect(geofence.syncCalls, 2);
+  });
+
+  test('pending snooze publishes watchdog keep-alive and expiry alignment',
+      () async {
+    final expiry = DateTime.now().add(const Duration(minutes: 2));
+    final snoozed = fixtures
+        .reminder(1, status: 'snoozed')
+        .copyWith(snoozedUntil: expiry);
+    repository.emit([snoozed]);
+    await settle();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('watchdog_keep_alive'), isTrue);
+    expect(
+      prefs.getInt('watchdog_next_at_ms'),
+      expiry.millisecondsSinceEpoch,
+    );
+  });
+
+  test('no pending snooze clears watchdog keep-alive alignment', () async {
+    repository.emit([fixtures.reminder(1)]);
+    await settle();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('watchdog_keep_alive'), isFalse);
+    expect(prefs.getInt('watchdog_next_at_ms'), isNull);
   });
 
   test('no eligible reminders clears fences and stops the monitor', () async {

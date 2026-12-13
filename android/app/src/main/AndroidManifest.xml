@@ -53,6 +53,10 @@
             android:enabled="true"
             android:exported="false" />
         <receiver
+            android:name=".geofence.MonitoringWatchdogReceiver"
+            android:enabled="true"
+            android:exported="false" />
+        <receiver
             android:name=".geofence.GeofenceBootReceiver"
             android:enabled="true"
             android:exported="true">

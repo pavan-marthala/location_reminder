@@ -262,6 +262,16 @@ class _BackgroundProtectionPageState extends State<BackgroundProtectionPage>
               isSuccess: status.isBatteryOptimizationExempt,
               isWarning: !status.isBatteryOptimizationExempt,
             ),
+            const Divider(height: 1),
+            _buildChecklistItem(
+              context,
+              title: 'Exact Alarms',
+              subtitle: status.isExactAlarmGranted
+                  ? 'Granted (Snooze alarms fire on time)'
+                  : 'Not granted (Snoozed alarms may be delayed)',
+              isSuccess: status.isExactAlarmGranted,
+              isWarning: !status.isExactAlarmGranted,
+            ),
             if (status.isOppoOrColorOS) ...[
               const Divider(height: 1),
               _buildChecklistItem(
@@ -387,10 +397,21 @@ class _BackgroundProtectionPageState extends State<BackgroundProtectionPage>
               ),
               const SizedBox(height: 12),
             ],
+            if (status != null && !status.isExactAlarmGranted) ...[
+              AppButton(
+                width: double.infinity,
+                text: 'Allow Exact Alarms (On-time Snoozes)',
+                color: colors.primary,
+                onPressed: () async {
+                  await _protectionService.openExactAlarmSettings();
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
             if (status != null && status.isOppoOrColorOS) ...[
               AppButton(
                 width: double.infinity,
-                text: 'Review Oppo Auto-Launch & Background Settings',
+                text: 'Review Oppo Auto-Launch Settings',
                 color: colors.primary,
                 onPressed: () async {
                   showSuccessToast(

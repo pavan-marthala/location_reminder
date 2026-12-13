@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:injectable/injectable.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 import 'package:dio/dio.dart';
@@ -31,13 +30,13 @@ class MapboxServiceImpl implements MapboxService {
 
   @override
   Future<void> init() async {
-    final token = dotenv.env['MAPBOX_ACCESS_TOKEN'] ?? '';
-    MapboxOptions.setAccessToken(token);
+    MapboxOptions.setAccessToken(getAccessToken());
   }
 
   @override
   String getAccessToken() {
-    return dotenv.env['MAPBOX_ACCESS_TOKEN'] ?? '';
+    // Supplied at build time: --dart-define=MAPBOX_ACCESS_TOKEN=<your token>
+    return const String.fromEnvironment('MAPBOX_ACCESS_TOKEN');
   }
 
   @override

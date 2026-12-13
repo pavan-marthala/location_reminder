@@ -20,6 +20,7 @@ Drift (schema version 5) is the shared source of truth: both the UI isolate and 
 - Give the system fence and the Flutter monitor explicit, non-overlapping responsibilities and a single reconciliation path.
 - Make a reminder arrival produce exactly one alarm, including arrivals that happen while the process is dead.
 - Make the alarm audible/visible without assuming the alarm screen is open.
+- Keep the destination alarm audible even when the Flutter process/engine is dead, and resurrect monitoring verifiably after OS/OEM process kills.
 - Make monitoring health diagnosable after a field failure.
 
 **Non-Goals:**
@@ -87,6 +88,23 @@ Introduce `AppConstants.minGeofenceRadiusMeters = 150` and `maxGeofenceRadiusMet
 
 Extend `GeofenceManager.status()` with expected fence count, last successful sync time, pending arrival id/age, and last event/error. Surface these alongside the isolate heartbeat and readiness state in the developer tools page; flag a stale heartbeat when eligible reminders exist.
 
+### 8. Process survival is reframed as safe death + verifiable resurrection
+
+Stock Android offers no immortality guarantee, and this distribution (sideloaded/open-source, no Play policy constraints) does not change the OS physics: force-stop puts the app in a stopped state that suppresses broadcasts/alarms/geofences until relaunch, the low-memory killer can kill even a foreground service under extreme RAM pressure, Android 12+ restricts background foreground-service starts, and ColorOS background cleaners act independently of process priority unless the user completes the OEM checklist (autostart, unrestricted battery, lock-in-recents). The contract is therefore: **detection and sound must not depend on our process being alive; resurrection must be prompt, observable, and self-limiting.**
+
+Concretely:
+
+- **Native alarm presentation (extends Decision 4):** on target-fence ENTER, `GeofenceBroadcastReceiver` itself posts the alarm notification (bundled raw sound via `alarm_channel`, full-screen intent with reminder-id payload, settings-driven vibration) *in parallel* with starting the foreground service. The SQLite conditional claim remains the sole authority for exactly-once: Dart cancels the same-id notification before `AlarmPage` starts looping audio, so presentation never doubles. If the user taps the notification and cold-starts the app, the existing pending-launch routing surfaces the alarm and the claim runs there.
+- **App-owned watchdog (replaces reliance on the plugin watchdog):** a small native receiver re-arms an `AlarmManager` wakeup (exact when granted, allow-while-idle otherwise) on a minutes-scale cadence while monitorable specs exist. Each firing respawns the foreground service if stopped, re-registers fences from the persisted store if drifted, and stamps a heartbeat; it stops when no eligible reminders remain or monitoring was manually stopped. Exact-alarm access (`canScheduleExactAlarms()`) joins the readiness gates from Decision 6, degrading to allow-while-idle rather than blocking onboarding.
+- **Baseline spike before escalation:** measure current behavior first on the CPH2491 (kill variants: `am kill`, recents swipe, locked idle; reboot; `dumpsys meminfo` PSS) — fence-enter → service-respawn success, fence-enter → audible latency, pid churn. Only if the spike shows ColorOS denies watchdog-initiated foreground-service starts do we add a stateless native supervisor service returning `START_STICKY` (idempotent on null intent), and only then consider fused-location PendingIntent wakeups as a supplementary heartbeat.
+
+Alternatives considered and rejected/deferred:
+
+- **Patching the plugin to `START_STICKY`:** the plugin deliberately returns `START_NOT_STICKY` after a sticky-restart crash bug; forking it trades a known crash loop for maintenance burden. STICKY semantics, if needed, belong in our own stateless supervisor.
+- **Brief wakelocks:** the correct pattern (acquire around processing, release immediately), but the plugin holds a reference-counted `PARTIAL_WAKE_LOCK` for the service lifetime and Dart cannot control it. Hand-rolled brief wakelocks arrive only with the native paths above; the app has no server/batch upload to protect in the meantime.
+- **Fixed high-accuracy fused updates:** already superseded — `geolocator` uses `FusedLocationProviderClient` where available, and sampling is adaptive by distance bucket.
+- **Native lightweight monitor rewrite (Kotlin tracking loop, Flutter as UI only):** best theoretical RAM/survival profile, deferred until spike/field data shows the Flutter foreground service cannot meet the §6 scenarios. Accessibility-service keep-alive, overlay/dummy-activity tricks, and device-owner mode are rejected outright as fragile and hostile on modern Android/OEM skins.
+
 ## Risks / Trade-offs
 
 - [System fences can still be dropped by force-stop, cleared Play Services data, or disabled location accuracy] → Diagnostics expose fence count/last error; the live foreground service remains a fallback while it is alive; document the gap in the UI.
@@ -97,6 +115,10 @@ Extend `GeofenceManager.status()` with expected fence count, last successful syn
 - [Bundling an alarm tone into `res/raw` increases APK size and duplicates a Flutter asset] → Bundle only the default tone; per-reminder tone selection applies when the alarm screen is open.
 - [Raising sub-150 m stored radii changes user data once] → Migration is explicit, one-time, and documented in release notes; the fence already behaved at 150 m before this change.
 - [Polling the pending envelope every 5 seconds adds wakeups] → Only poll while eligible reminders exist; stop with the service.
+- [A native-posted alarm and the later Dart-claimed alarm can double-sound or race] → Same notification id on both paths (native post is replaced, not duplicated), Dart cancels before looping audio, and the conditional claim remains the only path allowed to start `AlarmPage` audio.
+- [The app-owned watchdog's foreground-service start is denied by Android 12+ background-start rules or ColorOS] → Baseline spike (task 7.1) proves or disproves respawn on the target device before committing; fallbacks are geofence-broadcast starts (a documented exemption) and the conditional STICKY supervisor (task 7.5).
+- [Exact-alarm access is revoked or throttled by standby buckets/OEM settings] → Readiness gate surfaces it, watchdog degrades to allow-while-idle cadence, and fence-based detection is unaffected.
+- [Force-stop / user-disabled battery exemption silently voids every resurrection path] → Accepted limitation (Non-Goal); diagnostics + onboarding copy state that monitoring requires the app not to be force-stopped.
 
 ## Migration Plan
 
@@ -104,7 +126,10 @@ Extend `GeofenceManager.status()` with expected fence count, last successful syn
 2. Deploy with no API changes to the geofence MethodChannel; native and Dart changes ship in the same build.
 3. On first launch after upgrade, the coordinator performs a forced fence sync (ignore cached fingerprint on cold start), replacing the previously registered set.
 4. Rollback: revert the change, force a fence re-sync from the existing coordinator call sites, and keep the database at version 6 (no destructive downgrade needed).
+5. Ship the native alarm presentation and app-owned watchdog (Decision 8) in the same build as their Dart counterparts; no MethodChannel or schema changes. Rollback is additive-only: disabling the watchdog cadence/native post restores the previous Dart-only presentation without touching stored specs.
 
 ## Open Questions
 
 - Should target fence responsiveness be reduced below 180 s once field latency is measured? This does not change the behavior contract, only tuning.
+- Does ColorOS on the CPH2491 permit the watchdog receiver to start the location foreground service (baseline spike, task 7.1)? The answer selects between watchdog-only resurrection and the conditional STICKY supervisor (task 7.5), so it must be resolved by measurement before Phase 2 implementation, not assumed.
+- What watchdog cadence balances resurrection latency against battery drain on the target device? Tune from spike data; the contract (bounded, self-stopping) does not change.

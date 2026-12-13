@@ -5,7 +5,10 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 /// The sound is played by Android from a bundled raw resource, so an alarm can
 /// still be heard when the Flutter process (and its audio player) is dead.
 abstract final class AlarmNotificationDetails {
-  static const String channelId = 'alarm_channel';
+  // v2: Android channels are immutable after first creation, and v1 was
+  // created (on existing installs) without the bundled alarm sound, making
+  // alarm notifications silent. A fresh id gets a correctly-sounded channel.
+  static const String channelId = 'alarm_channel_v2';
   static const String channelName = 'Alarms & Reminders';
   static const String channelDescription =
       'Channel for location-based reminders and alarm triggers';
@@ -19,6 +22,7 @@ abstract final class AlarmNotificationDetails {
       priority: Priority.high,
       playSound: true,
       sound: const RawResourceAndroidNotificationSound('daybreak'),
+      audioAttributesUsage: AudioAttributesUsage.alarm,
       enableVibration: vibrate,
       fullScreenIntent: true,
       category: AndroidNotificationCategory.alarm,

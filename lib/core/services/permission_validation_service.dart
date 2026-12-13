@@ -11,6 +11,12 @@ abstract class PermissionValidationService {
   Future<bool> isAppReady();
   Future<bool> isLocationAlwaysGranted();
   Future<bool> isNotificationGranted();
+
+  /// Exact-alarm access for the resurrection watchdog. Reported for
+  /// diagnostics/onboarding guidance; unlike the other gates it does not
+  /// block readiness, because the watchdog degrades to allow-while-idle
+  /// cadence when exact alarms are denied (task 7.4).
+  Future<bool> isExactAlarmGranted();
 }
 
 @LazySingleton(as: PermissionValidationService)
@@ -62,5 +68,17 @@ class PermissionValidationServiceImpl implements PermissionValidationService {
   @override
   Future<bool> isNotificationGranted() async {
     return _notificationService.areNotificationsEnabled();
+  }
+
+  @override
+  Future<bool> isExactAlarmGranted() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return true;
+    try {
+      return await getIt<BackgroundProtectionService>()
+          .canScheduleExactAlarms();
+    } catch (e) {
+      debugPrint('[PERMISSIONS] Exact alarm check failed: $e');
+      return false;
+    }
   }
 }
