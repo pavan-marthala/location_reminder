@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
 import 'package:reminders/core/utils/app_constants.dart';
@@ -37,7 +38,7 @@ class DuplicateDetectionService {
       );
 
       final isDuplicate = distance <= thresholdMeters;
-      print('''
+      debugPrint('''
 Reminder: <${reminder.title}>
 Latitude: ${reminder.latitude}
 Longitude: ${reminder.longitude}

@@ -71,7 +71,7 @@ abstract class GeofenceService {
 
 class GeofenceServiceImpl implements GeofenceService {
   static const MethodChannel _channel =
-      MethodChannel('com.example.reminders/geofence');
+      MethodChannel('com.pk.reminders/geofence');
 
   /// The Geofencing API allows at most 100 geofences per app. Keeping the cap
   /// here lets the native side register a single fence per reminder when the

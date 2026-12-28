@@ -79,7 +79,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         // start the bootstrap redirect can re-evaluate before the push
         // settles (matchedLocation still reports splash/home) and would
         // replace the stack, discarding the alarm page (observed on device).
-        if (isAlarm || _queuedAlarmId != null || _alarmPushInFlight.isNotEmpty) {
+        if (isAlarm ||
+            _queuedAlarmId != null ||
+            _alarmPushInFlight.isNotEmpty) {
           return null;
         }
 
@@ -184,18 +186,18 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     }
     _alarmPushInFlight.add(id);
     debugPrint('[MAIN] Opening AlarmPage');
-    try {
-      _goRouter
-          .push(AppRoutes.alarm, extra: {'id': id, 'title': title ?? 'Reminder'})
-          .then((_) => _alarmPushInFlight.remove(id))
-          .catchError((Object e) {
-        _alarmPushInFlight.remove(id);
+    () async {
+      try {
+        await _goRouter.push(
+          AppRoutes.alarm,
+          extra: {'id': id, 'title': title ?? 'Reminder'},
+        );
+      } catch (e) {
         debugPrint('[MAIN] Alarm push failed for $id: $e');
-      });
-    } catch (e) {
-      _alarmPushInFlight.remove(id);
-      debugPrint('[MAIN] Alarm push failed for $id: $e');
-    }
+      } finally {
+        _alarmPushInFlight.remove(id);
+      }
+    }();
   }
 
   void _flushQueuedAlarm() {
@@ -227,7 +229,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       routerConfig: _goRouter,
-      title: 'Location Reminder',
+      title: 'Location Reminders',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

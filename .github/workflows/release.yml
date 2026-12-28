@@ -63,10 +63,18 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: flutter build apk --release --split-per-abi --dart-define=MAPBOX_ACCESS_TOKEN=$MAPBOX_ACCESS_TOKEN
 
+      - name: Generate checksums
+        run: |
+          cd build/app/outputs/flutter-apk
+          sha256sum *.apk > checksums.txt
+          cat checksums.txt
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: build/app/outputs/flutter-apk/*.apk
+          files: |
+            build/app/outputs/flutter-apk/*.apk
+            build/app/outputs/flutter-apk/checksums.txt
           body: |
             ## Location Reminders ${{ github.ref_name }}
 

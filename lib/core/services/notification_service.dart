@@ -207,7 +207,6 @@ void _onNotificationResponse(NotificationResponse response) {
     'Notification response: actionId=${response.actionId}, payload=${response.payload}',
   );
 
-  final actionId = response.actionId;
   final payload = response.payload;
   final reminderId = payload != null ? int.tryParse(payload) : null;
 

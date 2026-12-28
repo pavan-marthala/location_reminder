@@ -113,7 +113,7 @@ class _ReminderListViewState extends State<_ReminderListView> {
                       Navigator.pop(sheetContext);
                     },
                   );
-                }).toList(),
+                }),
               ],
             ),
           ),
@@ -374,7 +374,6 @@ class _ReminderListViewState extends State<_ReminderListView> {
   Widget _buildEmptyState(BuildContext context) {
     final colors = context.appColors;
     final typography = context.appTypography;
-    final isDark = context.isDark;
 
     return Center(
       child: SingleChildScrollView(

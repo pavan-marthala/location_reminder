@@ -77,7 +77,7 @@ class NearbyGeofenceRenderer {
 
     // 4. Identify expired nearby geofences and remove them from Mapbox style layers
     final idsToRemove = _activeNearbyIds.difference(nearbyIds);
-    final style = mapboxMap.style;
+    final style = mapboxMap;
 
     for (final id in idsToRemove) {
       final layerId = 'geofence-layer-$id';
@@ -160,7 +160,7 @@ class NearbyGeofenceRenderer {
 
   Future<void> clearAll() async {
     try {
-      final style = mapboxMap.style;
+      final style = mapboxMap;
       for (final id in _activeNearbyIds) {
         final layerId = 'geofence-layer-$id';
         final sourceId = 'geofence-source-$id';
@@ -672,7 +672,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
 
         Future.wait([
           _handlePointManager!.update(_handleAnnotation!),
-          mapboxMap.style.setStyleSourceProperty(
+          mapboxMap.setStyleSourceProperty(
             'geofence-image-source',
             'coordinates',
             coordinates,
@@ -785,8 +785,9 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
   }
 
   Future<void> _updateNearbyMarkers() async {
-    if (_centerLat == null || _centerLng == null || _nearbyRenderer == null)
+    if (_centerLat == null || _centerLng == null || _nearbyRenderer == null) {
       return;
+    }
 
     await _nearbyRenderer!.updateNearby(
       allReminders: _allReminders,
@@ -939,7 +940,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
   Future<void> _drawCircleAndHandleOnly() async {
     if (_centerLat == null || _centerLng == null || _mapboxMap == null) return;
 
-    final style = _mapboxMap!.style;
+    final style = _mapboxMap!;
     const sourceId = 'geofence-image-source';
     const layerId = 'geofence-raster-layer';
 
@@ -1171,7 +1172,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       return;
     }
 
-    print('''
+    debugPrint('''
 [DUPLICATE] Confirm location pressed
 Selected:
 Lat = $_centerLat
@@ -1180,7 +1181,7 @@ Editing Reminder ID = ${widget.editingReminderId}
 Total cached reminders = ${_allReminders.length}
 ''');
 
-    print('[DUPLICATE] Calling DuplicateDetectionService');
+    debugPrint('[DUPLICATE] Calling DuplicateDetectionService');
     final duplicateService = getIt<DuplicateDetectionService>();
     final duplicates = duplicateService.checkForDuplicates(
       latitude: _centerLat!,
@@ -1188,16 +1189,16 @@ Total cached reminders = ${_allReminders.length}
       allReminders: _allReminders,
       excludeId: widget.editingReminderId,
     );
-    print('[DUPLICATE] Duplicate count = ${duplicates.length}');
+    debugPrint('[DUPLICATE] Duplicate count = ${duplicates.length}');
 
     if (duplicates.isNotEmpty) {
-      print('[DUPLICATE] Showing duplicate dialog');
+      debugPrint('[DUPLICATE] Showing duplicate dialog');
       final proceed = await _showDuplicateWarningDialog(duplicates);
       if (proceed != true) {
         return;
       }
     } else {
-      print('[DUPLICATE] No duplicates found');
+      debugPrint('[DUPLICATE] No duplicates found');
     }
 
     setState(() => _isLoadingLocation = true);
@@ -1453,7 +1454,7 @@ Total cached reminders = ${_allReminders.length}
                                 ),
                                 onTap: () => _onPredictionSelected(p),
                               );
-                            }).toList(),
+                            }),
                           ],
                         ),
                       ),

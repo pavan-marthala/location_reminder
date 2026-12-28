@@ -1,4 +1,4 @@
-package com.example.reminders.geofence
+package com.pk.reminders.geofence
 
 import android.app.AlarmManager
 import android.app.PendingIntent

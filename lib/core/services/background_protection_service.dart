@@ -89,7 +89,7 @@ abstract class BackgroundProtectionService {
 @LazySingleton(as: BackgroundProtectionService)
 class BackgroundProtectionServiceImpl implements BackgroundProtectionService {
   static const MethodChannel _channel =
-      MethodChannel('com.example.reminders/background_protection');
+      MethodChannel('com.pk.reminders/background_protection');
 
   final LocationService _locationService;
   final NotificationService _notificationService;

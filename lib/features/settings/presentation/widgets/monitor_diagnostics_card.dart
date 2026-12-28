@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reminders/core/services/geofence_service.dart';
 
 /// Inputs for [MonitorDiagnosticsCard], kept public so it can be unit tested
