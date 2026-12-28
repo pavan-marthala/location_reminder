@@ -79,6 +79,10 @@ class FakeBackgroundProtectionService implements BackgroundProtectionService {
   @override
   Future<bool> openExactAlarmSettings() async => true;
   @override
+  Future<bool> clearAlarmLockScreen() async => true;
+  @override
+  Future<bool> openAppPermissionSettings() async => true;
+  @override
   Future<ProtectionStatus> getProtectionStatus() async => ProtectionStatus(
         overallState: ProtectionOverallState.protected,
         isBatteryOptimizationExempt: exempt,

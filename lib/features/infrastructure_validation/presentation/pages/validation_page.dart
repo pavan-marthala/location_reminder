@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:reminders/core/di/injection.dart';
 import 'package:reminders/core/services/app_routing_notifier.dart';
 import 'package:reminders/core/services/background_protection_service.dart';
+import 'package:reminders/core/services/location_service.dart';
 import 'package:reminders/core/services/settings_service.dart';
 import 'package:reminders/core/theme/app_theme.dart';
 import 'package:reminders/core/utils/app_button.dart';
@@ -42,6 +43,12 @@ class _ValidationPageViewState extends State<_ValidationPageView>
   int _currentStep = 0;
   LocationPermission? _locationPermissionStatus;
   bool _hasRequestedLocation = false;
+
+  /// True between tapping the location button and the bloc listener consuming
+  /// the result. The denied error copy must only appear once the result has
+  /// returned — setting _hasRequestedLocation on tap flashed a false
+  /// "permission was denied" error before the system dialog answered.
+  bool _locationRequestPending = false;
   bool _batteryExempt = false;
   bool _protectionChecked = false;
   bool _requestingExemption = false;
@@ -104,7 +111,7 @@ class _ValidationPageViewState extends State<_ValidationPageView>
 
   Future<void> _checkLocationPermissionStatus() async {
     try {
-      final status = await Geolocator.checkPermission();
+      final status = await getIt<LocationService>().checkPermission();
       if (mounted) {
         setState(() {
           _locationPermissionStatus = status;
@@ -120,7 +127,7 @@ class _ValidationPageViewState extends State<_ValidationPageView>
         LocationPermission.denied;
     bool exempt = true;
     try {
-      permission = await Geolocator.checkPermission();
+      permission = await getIt<LocationService>().checkPermission();
     } catch (_) {}
 
     if (_isAndroid) {
@@ -159,9 +166,17 @@ class _ValidationPageViewState extends State<_ValidationPageView>
   }
 
   Future<void> _openAppSettings() async {
-    context.read<ValidationBloc>().add(
-          const ValidationEvent.openAppSettings(),
-        );
+    // Open this app's permission screen directly: the generic
+    // application-details intent Geolocator fires resolves to no activity
+    // on some ColorOS builds, trapping users at "While using the app".
+    final opened = await getIt<BackgroundProtectionService>()
+        .openAppPermissionSettings()
+        .catchError((Object _) => false);
+    if (!opened && mounted) {
+      context.read<ValidationBloc>().add(
+            const ValidationEvent.openAppSettings(),
+          );
+    }
   }
 
   Future<void> _finishOnboarding() async {
@@ -234,6 +249,12 @@ class _ValidationPageViewState extends State<_ValidationPageView>
             previous.errorMessage != current.errorMessage,
         listener: (context, state) async {
           await _checkLocationPermissionStatus();
+          if (_locationRequestPending) {
+            _locationRequestPending = false;
+            if (mounted) {
+              setState(() => _hasRequestedLocation = true);
+            }
+          }
 
           if (state.errorMessage != null) {
             showErrorToast(message: state.errorMessage!);
@@ -445,9 +466,9 @@ class _ValidationPageViewState extends State<_ValidationPageView>
               text: buttonText,
               color: colors.primary,
               onPressed: () {
-                setState(() {
-                  _hasRequestedLocation = true;
-                });
+                // No setState here: the denied guidance must wait until the
+                // bloc listener consumes the returned permission result.
+                _locationRequestPending = true;
                 context.read<ValidationBloc>().add(
                   const ValidationEvent.requestLocationPermission(),
                 );

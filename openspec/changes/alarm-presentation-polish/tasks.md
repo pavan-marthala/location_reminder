@@ -1,0 +1,31 @@
+# Tasks
+
+## 1. Onboarding permission truthfulness
+
+- [x] 1.1 Fix the location-step false-denied flash in `validation_page.dart`: do not set `_hasRequestedLocation` synchronously on button tap; set it only when the permission request result returns, so no denied/error copy renders while the system dialog is pending; verify with a widget test in which the permission future stays pending after a tap (assert no "was denied" copy and initial headline/button remain) and then completes denied (assert denied guidance appears) and granted (assert flow advances).
+- [ ] 1.2 Verify on device (fresh install or permission-reset state) that tapping Allow Location shows the system dialog with no preceding error banner, granting "While using the app" shows the Allow-all-the-time guidance, and denying shows the denied guidance only after the dialog returns; verify with logcat/screenshot evidence from the device run.
+
+## 2. Single-source alarm tones
+
+- [x] 2.1 Add a Gradle sync task in `android/app/build.gradle.kts` (wired into `preBuild`) that copies the canonical default tone from `assets/audio/Daybreak.mp3` to the generated `res/raw/daybreak.mp3`, failing the build loudly if the canonical file is missing; remove the tracked duplicate from source control and gitignore the generated path; verify with a clean build whose APK contains `res/raw/daybreak.mp3` byte-identical (md5) to `assets/audio/Daybreak.mp3`.
+- [ ] 2.2 Verify on device that the native alarm notification still sounds the bundled tone after a geofence-enter post (logcat `AlarmNotifier` line plus audible confirmation) with the generated resource.
+
+## 3. Alarm-only lock-screen presentation
+
+- [ ] 3.1 Remove unconditional lock-screen flags: delete `showWhenLocked`/`turnScreenOn` from `AndroidManifest.xml` and the unconditional `setShowWhenLocked`/`setTurnScreenOn`/keyguard-dismiss/`FLAG_KEEP_SCREEN_ON` calls in `MainActivity.onCreate`; add a pending-alarm signal (`alarm_lock_ui_pending` in FlutterSharedPreferences) written by `AlarmNotifier.show()` before posting, and apply the flags (show-when-locked, turn-screen-on, keep-screen-on, keyguard dismiss) in `MainActivity.onCreate`/`onNewIntent` only when that signal is present; verify by inspecting the diff and by device test 3.3.
+- [x] 3.2 Clear the presentation on alarm end from Dart: dismiss, snooze, and complete actions in `AlarmPage` (and back-out via dispose-adjacent handling) clear the signal and disable the flags via the existing background-protection MethodChannel (add `clearAlarmLockScreen` or reuse a small new method); verify with a unit/widget test that each action invokes the clear, and by device test 3.3.
+- [ ] 3.3 Verify on device: (a) launching the app icon while locked with no alarm requires unlock and presents nothing over the lock screen; (b) an alarm arriving while locked presents only the alarm surface over the lock screen with sound; (c) after dismissing that alarm, launching while still locked again requires unlock; verify with screenshots/logcat timestamps for each state.
+
+## 4. Custom ringtone from device storage
+
+- [x] 4.1 Add the `file_picker` dependency and a small tone-storage helper that copies a picked audio file into app-private `tones/` storage and returns its absolute path, treating paths prefixed `assets/` as bundled and absolute paths as custom; verify with unit tests covering path classification and copy failure handling.
+- [x] 4.2 Teach `AlarmService.playAlarm` to play custom files via device-file source and fall back to the bundled default when the custom file is missing/unplayable (without failing the alarm); verify with unit tests for the fallback decision and on device by selecting a custom tone whose file is then deleted (alarm still sounds the default).
+- [ ] 4.3 Add a "Custom file…" entry to the settings alarm-tone picker (and per-reminder tone selection where that UI exists) using the system file picker, with copy stating the alarm screen will use the custom sound while the heads-up notification keeps the default bundled tone; verify on device by picking a device mp3, triggering an alarm, and hearing the custom file from the alarm screen.
+- [ ] 4.4 Verify the custom-tone alarm end-to-end with the process killed before entry: native notification sounds the bundled tone, tapping through opens the alarm screen which plays the custom file with no doubled audio; verify with logcat (`AlarmNotifier` post, claim, AlarmPage open, audio start) and user audible confirmation.
+
+## 5. Fresh-install permission audit and acceptance
+
+- [ ] 5.1 Run the scripted fresh-install audit on a physical Android device: uninstall the app, reinstall a release build built with `--dart-define=MAPBOX_ACCESS_TOKEN=...`, then walk onboarding granting each permission (location → "Allow all the time" via Settings, notifications, battery exemption Unrestricted) and record every prompt and state shown; verify with screenshots/logcat that no false errors appear (1.1), no permission beyond the required set is requested, and monitoring becomes healthy only when all hard gates pass.
+- [ ] 5.2 Run the deny-path audit on the fresh install (reset permissions): deny location, then grant only "While using the app", then deny notifications / leave battery optimized, confirming each state blocks/advances truthfully with remediation guidance and never reports healthy monitoring; verify with screenshots and Developer Tools readiness values.
+- [ ] 5.3 Decide from 5.1/5.2 evidence whether exact-alarm or full-screen-intent access needs an onboarding step or remains diagnostics-only, and if users cannot discover FSI from Background Protection, add an FSI checklist row + direct-settings button there mirroring the exact-alarm row; verify on device that the row reflects the real grant state after toggling it in system settings.
+- [ ] 5.4 Run the final acceptance flow on the audited install: create a near reminder at the current location, trigger it, snooze 2 minutes, kill the process, lock the device, and confirm one alarm surfaces over the lock screen at expiry (watchdog-aligned) with the selected tone, then dismiss cleanly; verify with logcat timestamps (snooze set → tick/claim → alarm screen) and a screenshot.

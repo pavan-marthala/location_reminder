@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:injectable/injectable.dart';
+import 'package:reminders/core/services/custom_tone_storage.dart';
 import 'package:reminders/core/services/settings_service.dart';
+import 'package:reminders/generated/assets.dart';
 import 'package:vibration/vibration.dart';
 import 'package:reminders/features/reminders/domain/entities/reminder_enums.dart';
 
@@ -53,12 +57,38 @@ class AlarmServiceImpl implements AlarmService {
   Future<void> playAlarm([String? customPath]) async {
     if (_isPlaying) return;
 
-    final assetPath = _settingsService.getSelectedAlarmTonePath();
-    final cleanPath = assetPath.startsWith('assets/')
-        ? assetPath.substring(7)
-        : assetPath;
+    // Honor the per-reminder tone when the caller passes one; otherwise use
+    // the global setting. (Previously the parameter was ignored.)
+    final requestedPath = customPath ?? _settingsService.getSelectedAlarmTonePath();
+    final customExists = isCustomTonePath(requestedPath) &&
+        await File(requestedPath).exists();
+    final sourceKind = resolveAlarmToneSource(
+      requestedPath,
+      customFileExists: customExists,
+    );
+
     await _audioPlayer.setReleaseMode(ReleaseMode.loop);
-    await _audioPlayer.play(AssetSource(cleanPath));
+    try {
+      switch (sourceKind) {
+        case AlarmToneSourceKind.deviceFile:
+          await _audioPlayer.play(DeviceFileSource(requestedPath));
+        case AlarmToneSourceKind.asset:
+          final cleanPath = requestedPath.startsWith('assets/')
+              ? requestedPath.substring(7)
+              : requestedPath;
+          await _audioPlayer.play(AssetSource(cleanPath));
+        case AlarmToneSourceKind.fallbackAsset:
+          debugPrint(
+            '[SNOOZE] Custom tone missing ($requestedPath); using default tone',
+          );
+          await _audioPlayer.play(
+            AssetSource(Assets.audioDaybreak.substring(7)),
+          );
+      }
+    } catch (e) {
+      debugPrint('[SNOOZE] Tone playback failed ($e); trying default tone');
+      await _audioPlayer.play(AssetSource(Assets.audioDaybreak.substring(7)));
+    }
     _isPlaying = true;
     debugPrint('[SNOOZE] Audio playback started');
 

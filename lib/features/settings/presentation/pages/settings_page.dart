@@ -7,6 +7,8 @@ import 'package:reminders/core/theme/app_theme.dart';
 import 'package:reminders/core/utils/app_button.dart';
 import 'package:reminders/core/utils/app_toast.dart';
 import 'package:reminders/core/di/injection.dart';
+import 'package:reminders/core/services/custom_tone_storage.dart';
+import 'package:reminders/core/utils/sized_context.dart';
 import 'package:reminders/generated/assets.dart';
 import '../../../infrastructure_validation/presentation/bloc/validation_bloc.dart';
 import '../../../infrastructure_validation/presentation/bloc/validation_event.dart';
@@ -158,24 +160,50 @@ class _SettingsPageView extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String>(
+                          isExpanded: true,
                           value:
                               state.selectedAlarmTone != null &&
-                                  availableTones.any(
-                                    (element) =>
-                                        element['path'] ==
-                                        state.selectedAlarmTone,
-                                  )
+                                  (availableTones.any(
+                                        (element) =>
+                                            element['path'] ==
+                                            state.selectedAlarmTone,
+                                      ) ||
+                                      isCustomTonePath(
+                                        state.selectedAlarmTone!,
+                                      ))
                               ? state.selectedAlarmTone
                               : Assets.audioDaybreak,
                           dropdownColor: colors.card,
                           borderRadius: BorderRadius.circular(16),
                           enableFeedback: true,
-                          items: availableTones.map((tone) {
-                            return DropdownMenuItem<String>(
-                              value: tone['path'],
-                              child: Text(tone['name']!),
-                            );
-                          }).toList(),
+                          items:
+                              [
+                                ...availableTones,
+                                if (state.selectedAlarmTone != null &&
+                                    isCustomTonePath(
+                                      state.selectedAlarmTone!,
+                                    ) &&
+                                    !availableTones.any(
+                                      (e) =>
+                                          e['path'] == state.selectedAlarmTone,
+                                    ))
+                                  {
+                                    'path': state.selectedAlarmTone!,
+                                    'name': _getAlarmToneName(
+                                      state.selectedAlarmTone,
+                                    ),
+                                  },
+                              ].map((tone) {
+                                return DropdownMenuItem<String>(
+                                  value: tone['path'],
+                                  child: Text(
+                                    tone['name']!,
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                  ),
+                                );
+                              }).toList(),
                           decoration: InputDecoration(
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 12,
@@ -198,6 +226,36 @@ class _SettingsPageView extends StatelessWidget {
                               );
                             }
                           },
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () async {
+                              final customPath = await pickAndStoreCustomTone();
+                              if (customPath == null || !context.mounted) {
+                                return;
+                              }
+                              context.read<ValidationBloc>().add(
+                                ValidationEvent.changeAlarmTone(
+                                  path: customPath,
+                                ),
+                              );
+                              showSuccessToast(
+                                message:
+                                    'Alarm tone updated to ${_getAlarmToneName(customPath)}',
+                              );
+                            },
+                            icon: const Icon(Icons.library_music_rounded),
+                            label: const Text('Pick custom tone from device…'),
+                          ),
+                        ),
+                        Text(
+                          'Custom tones play on the alarm screen; '
+                          'notifications use the default tone.',
+                          style: typography.bodySmall.copyWith(
+                            color: colors.textTertiary,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         SwitchListTile(

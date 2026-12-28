@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.WindowManager
+import com.example.reminders.geofence.FlutterPrefs
 import com.example.reminders.geofence.GeofenceManager
 import com.example.reminders.geofence.GeofenceSpec
 import io.flutter.embedding.android.FlutterActivity
@@ -24,11 +25,37 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Lock-screen presentation is alarm-only: the native alarm poster
+        // writes a pending signal before launching us via full-screen intent.
+        // Normal launches while locked must require unlock.
+        if (hasPendingAlarmSignal()) {
+            applyAlarmLockScreenFlags()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (hasPendingAlarmSignal()) {
+            applyAlarmLockScreenFlags()
+        }
+    }
+
+    private fun hasPendingAlarmSignal(): Boolean {
+        val pendingId = FlutterPrefs.readLong(this, "alarm_lock_ui_pending")
+        return pendingId != null && pendingId > 0L
+    }
+
+    private fun applyAlarmLockScreenFlags() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
             val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-            keyguardManager.requestDismissKeyguard(this, null)
+            try {
+                keyguardManager.requestDismissKeyguard(this, null)
+            } catch (e: Exception) {
+                // Best effort: show-when-locked still presents the alarm.
+            }
         } else {
             @Suppress("DEPRECATION")
             window.addFlags(
@@ -38,6 +65,21 @@ class MainActivity : FlutterActivity() {
             )
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun clearAlarmLockScreen() {
+        FlutterPrefs.remove(this, "alarm_lock_ui_pending")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(false)
+            setTurnScreenOn(false)
+        } else {
+            @Suppress("DEPRECATION")
+            window.clearFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
+        }
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -67,6 +109,13 @@ class MainActivity : FlutterActivity() {
                 }
                 "canScheduleExactAlarms" -> {
                     result.success(canScheduleExactAlarms())
+                }
+                "clearAlarmLockScreen" -> {
+                    clearAlarmLockScreen()
+                    result.success(true)
+                }
+                "openAppPermissionSettings" -> {
+                    result.success(openAppPermissionSettings())
                 }
                 "openExactAlarmSettings" -> {
                     result.success(openExactAlarmSettings())
@@ -121,6 +170,38 @@ class MainActivity : FlutterActivity() {
             longitude = longitude,
             radiusMeters = radius,
         )
+    }
+
+    /**
+     * Opens this app's permission screen directly. The generic
+     * APPLICATION_DETAILS_SETTINGS intent has no handler on some ColorOS
+     * builds (observed on CPH2491: query resolves to no activity, so the
+     * onboarding "Open Settings" button was a no-op and users were stuck
+     * at "While using the app" with no route to "Allow all the time").
+     */
+    private fun openAppPermissionSettings(): Boolean {
+        val candidates: List<Intent> = listOf(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:$packageName")
+            },
+            Intent("android.settings.action.MANAGE_APPLICATION_PERMISSIONS").apply {
+                putExtra(Intent.EXTRA_PACKAGE_NAME, packageName)
+            },
+            Intent("android.settings.action.MANAGE_APP_PERMISSIONS").apply {
+                data = Uri.parse("package:$packageName")
+            },
+        )
+        for (intent in candidates) {
+            try {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+                return true
+            } catch (_: ActivityNotFoundException) {
+                // Try the next candidate.
+            } catch (_: Exception) {
+            }
+        }
+        return false
     }
 
     private fun canScheduleExactAlarms(): Boolean {

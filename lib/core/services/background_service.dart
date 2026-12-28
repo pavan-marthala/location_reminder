@@ -399,6 +399,13 @@ void onStart(ServiceInstance service) async {
     required String reminderTitle,
     required bool vibrate,
   }) async {
+    // Signal MainActivity to present over the lock screen for this alarm
+    // only (mirrors AlarmNotifier's native write). Cleared by AlarmPage via
+    // BackgroundProtectionService.clearAlarmLockScreen on dismiss/snooze.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('alarm_lock_ui_pending', reminderId);
+    } catch (_) {}
     final details = AlarmNotificationDetails.platform(vibrate: vibrate);
 
     await localNotifications.show(

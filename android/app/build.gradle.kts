@@ -45,6 +45,27 @@ flutter {
     source = "../.."
 }
 
+// Single canonical tone source: assets/audio/Daybreak.mp3 (also played by
+// Flutter). The native notification channel needs it as a raw resource, so
+// copy it into res/raw at build time instead of keeping a duplicate in VCS.
+val canonicalTone = layout.projectDirectory.file("../../assets/audio/Daybreak.mp3")
+val generatedTone = layout.projectDirectory.file("src/main/res/raw/daybreak.mp3")
+val syncAlarmTone = tasks.register<Copy>("syncAlarmToneResources") {
+    description = "Copies the canonical default alarm tone into res/raw for the notification channel."
+    from(canonicalTone) {
+        rename("Daybreak.mp3", "daybreak.mp3")
+    }
+    into(layout.projectDirectory.dir("src/main/res/raw"))
+    inputs.file(canonicalTone)
+    outputs.file(generatedTone)
+    doFirst {
+        check(canonicalTone.asFile.exists()) {
+            "Canonical alarm tone missing: ${canonicalTone.asFile.absolutePath}"
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn(syncAlarmTone) }
+
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")

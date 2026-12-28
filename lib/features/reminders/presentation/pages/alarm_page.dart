@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:reminders/core/di/injection.dart';
 import 'package:reminders/core/theme/app_theme.dart';
 import 'package:reminders/core/services/alarm_service.dart';
+import 'package:reminders/core/services/background_protection_service.dart';
 import 'package:reminders/core/services/alarm_scheduler_service.dart';
 import 'package:reminders/core/services/monitoring_coordinator.dart';
 import 'package:reminders/core/services/notification_service.dart';
@@ -147,6 +148,13 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
     });
   }
 
+  /// Ends alarm-only lock-screen presentation (native signal + flags).
+  Future<void> _clearAlarmLockScreen() async {
+    try {
+      await getIt<BackgroundProtectionService>().clearAlarmLockScreen();
+    } catch (_) {}
+  }
+
   /// Stops audio and pops the screen (triggered by external state changes).
   Future<void> _autoClose() async {
     if (_isClosing) return;
@@ -154,6 +162,7 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
     try {
       await getIt<AlarmService>().stopAlarm();
     } catch (_) {}
+    await _clearAlarmLockScreen();
     if (mounted) {
       context.pop(true);
     }
@@ -169,6 +178,7 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
     unawaited(
       getIt<AlarmService>().stopAlarm().catchError((Object _) {}),
     );
+    unawaited(_clearAlarmLockScreen());
     super.dispose();
   }
 
@@ -180,6 +190,7 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
     _reminderWatcher?.cancel();
 
     await getIt<AlarmService>().stopAlarm();
+    await _clearAlarmLockScreen();
 
     if (_reminder == null) {
       if (mounted) {
@@ -302,6 +313,7 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
     _reminderWatcher?.cancel();
 
     await getIt<AlarmService>().stopAlarm();
+    await _clearAlarmLockScreen();
 
     if (_reminder == null) {
       if (mounted) {

@@ -73,6 +73,16 @@ abstract class BackgroundProtectionService {
   Future<bool> openOppoAppBatterySettings();
   Future<bool> canScheduleExactAlarms();
   Future<bool> openExactAlarmSettings();
+
+  /// Ends alarm-only lock-screen presentation (clears the native pending
+  /// signal and the show-when-locked flags). Called when an alarm is
+  /// dismissed, snoozed, or completed.
+  Future<bool> clearAlarmLockScreen();
+
+  /// Opens this app's permission settings screen directly. Used by
+  /// onboarding for the "Allow all the time" step, where the generic
+  /// application-details intent has no handler on some ColorOS builds.
+  Future<bool> openAppPermissionSettings();
   Future<ProtectionStatus> getProtectionStatus();
 }
 
@@ -229,6 +239,30 @@ class BackgroundProtectionServiceImpl implements BackgroundProtectionService {
       return res ?? false;
     } catch (e) {
       _log('BACKGROUND_PROTECTION', 'EXACT_ALARM_SETTINGS_ERROR: $e');
+      return openApplicationDetails();
+    }
+  }
+
+  @override
+  Future<bool> clearAlarmLockScreen() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return true;
+    try {
+      final res = await _channel.invokeMethod<bool>('clearAlarmLockScreen');
+      return res ?? false;
+    } catch (e) {
+      _log('BACKGROUND_PROTECTION', 'CLEAR_ALARM_LOCK_SCREEN_ERROR: $e');
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> openAppPermissionSettings() async {
+    _log('BACKGROUND_PROTECTION', 'OPENING_APP_PERMISSION_SETTINGS');
+    try {
+      final res = await _channel.invokeMethod<bool>('openAppPermissionSettings');
+      return res ?? false;
+    } catch (e) {
+      _log('BACKGROUND_PROTECTION', 'APP_PERMISSION_SETTINGS_ERROR: $e');
       return openApplicationDetails();
     }
   }

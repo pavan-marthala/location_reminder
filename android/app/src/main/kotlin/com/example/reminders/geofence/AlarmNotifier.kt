@@ -50,6 +50,9 @@ object AlarmNotifier {
 
     fun show(context: Context, reminderId: Int, reminderTitle: String) {
         try {
+            // Signal MainActivity to present over the lock screen for this
+            // alarm only (checked in onCreate/onNewIntent before Dart runs).
+            FlutterPrefs.writeLong(context, "alarm_lock_ui_pending", reminderId.toLong())
             ensureChannel(context)
 
             val launchIntent = Intent(context, MainActivity::class.java).apply {

@@ -8,6 +8,7 @@ import 'package:reminders/core/utils/app_constants.dart';
 import 'package:reminders/core/utils/app_button.dart';
 import 'package:reminders/core/utils/app_toast.dart';
 import 'package:reminders/core/routes/app_routes.dart';
+import 'package:reminders/core/services/settings_service.dart';
 import 'package:reminders/generated/assets.dart';
 import 'package:reminders/features/reminders/domain/entities/reminder_entity.dart';
 import 'package:reminders/features/reminders/domain/entities/location_selection_result.dart';
@@ -99,7 +100,9 @@ class _CreateReminderPageState extends State<CreateReminderPage> {
             latitude: _selectedLat!,
             longitude: _selectedLng!,
             radiusMeters: _selectedRadius!,
-            alarmTone: Assets.audioDaybreak,
+            // New reminders inherit the globally selected tone (bundled or
+            // custom file); editing keeps the reminder's existing tone.
+            alarmTone: getIt<SettingsService>().getSelectedAlarmTonePath(),
             locationName: _locationName,
             locationAddress: _locationAddress,
             createdAt: DateTime.now(),
