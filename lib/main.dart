@@ -79,7 +79,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         // start the bootstrap redirect can re-evaluate before the push
         // settles (matchedLocation still reports splash/home) and would
         // replace the stack, discarding the alarm page (observed on device).
-        if (isAlarm || _queuedAlarmId != null || _alarmPushInFlight.isNotEmpty) {
+        if (isAlarm ||
+            _queuedAlarmId != null ||
+            _alarmPushInFlight.isNotEmpty) {
           return null;
         }
 
@@ -227,7 +229,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       routerConfig: _goRouter,
-      title: 'Location Reminder',
+      title: 'Location Reminders',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
