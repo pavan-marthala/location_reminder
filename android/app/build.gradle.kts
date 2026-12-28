@@ -5,6 +5,17 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Release signing (CI/keystore): when ANDROID_KEYSTORE_FILE is set (GitHub
+// Actions secrets), release builds are signed with the upload key. Local
+// builds without it fall back to the debug key with a warning — never ship
+// debug-signed APKs publicly; use a tagged GitHub Release instead.
+val releaseKeystoreFile = System.getenv("ANDROID_KEYSTORE_FILE")
+val hasReleaseKeystore = !releaseKeystoreFile.isNullOrBlank() && file(releaseKeystoreFile).exists()
+
+if (!hasReleaseKeystore) {
+    println("WARNING: ANDROID_KEYSTORE_FILE not set/found — release builds will be signed with the DEBUG key. Do not distribute.")
+}
+
 android {
     namespace = "com.example.reminders"
     compileSdk = flutter.compileSdkVersion
@@ -28,11 +39,26 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            if (hasReleaseKeystore) {
+                storeFile = file(releaseKeystoreFile!!)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }

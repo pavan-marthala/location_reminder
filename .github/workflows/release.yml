@@ -1,0 +1,80 @@
+name: Release
+
+# Trigger: push a version tag, e.g. `git tag v1.0.0 && git push origin v1.0.0`
+# Builds a signed release APK and publishes it as a GitHub Release asset.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish Release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Decode signing keystore
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/release-key.jks
+
+      - name: Verify tag matches pubspec version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PUBSPEC_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version:[[:space:]]*//' | cut -d'+' -f1)
+          if [ "$TAG_VERSION" != "$PUBSPEC_VERSION" ]; then
+            echo "::error::Tag $TAG_VERSION does not match pubspec version $PUBSPEC_VERSION. Bump pubspec.yaml version first."
+            exit 1
+          fi
+          echo "Version OK: $TAG_VERSION"
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze & Test
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Build release APK
+        env:
+          MAPBOX_ACCESS_TOKEN: ${{ secrets.MAPBOX_ACCESS_TOKEN }}
+          ANDROID_KEYSTORE_FILE: ${{ github.workspace }}/android/app/release-key.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: flutter build apk --release --split-per-abi --dart-define=MAPBOX_ACCESS_TOKEN=$MAPBOX_ACCESS_TOKEN
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/app/outputs/flutter-apk/*.apk
+          body: |
+            ## Location Reminders ${{ github.ref_name }}
+
+            ### Install
+            1. Download the APK for your phone architecture (`arm64-v8a` fits most modern Android phones).
+            2. Open it on your device and allow "Install unknown apps" for your browser/file manager when prompted.
+            3. Grant **Location → Allow all the time**, **Notifications**, and the **battery exemption** during onboarding.
+
+            ### Notes
+            - Verify the download matches the SHA-256 checksums attached to this release.
+            - Android 8.0+ required.
