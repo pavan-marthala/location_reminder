@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_print
+// This is an exploratory debug/simulation test; print output is its purpose.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:reminders/core/database/app_database.dart';

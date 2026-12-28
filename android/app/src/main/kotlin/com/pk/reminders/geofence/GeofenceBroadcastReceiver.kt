@@ -1,4 +1,4 @@
-package com.example.reminders.geofence
+package com.pk.reminders.geofence
 
 import android.content.BroadcastReceiver
 import android.content.Context

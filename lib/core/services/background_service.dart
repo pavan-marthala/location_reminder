@@ -510,7 +510,7 @@ void onStart(ServiceInstance service) async {
   if (activeWorkReminders.isEmpty) {
     await logEvent('[ANDROID_SERVICE]', 'SELF_TERMINATING', details: 'No monitoring work found in SQLite');
     updateState('MonitoringActive', details: 'No active reminders');
-    pendingTriggerPollTimer?.cancel();
+    pendingTriggerPollTimer.cancel();
     await database.close();
     service.stopSelf();
     return;
@@ -574,7 +574,7 @@ void onStart(ServiceInstance service) async {
   if (!serviceEnabled) {
     await logEvent('[GEOLOCATOR]', 'LOCATION_SERVICES_DISABLED');
     updateState('Error', details: 'Location services are disabled');
-    pendingTriggerPollTimer?.cancel();
+    pendingTriggerPollTimer.cancel();
     await database.close();
     service.stopSelf();
     return;
@@ -585,7 +585,7 @@ void onStart(ServiceInstance service) async {
       permission == geo.LocationPermission.deniedForever) {
     await logEvent('[GEOLOCATOR]', 'LOCATION_PERMISSION_DENIED', details: permission.toString());
     updateState('WaitingForPermissions');
-    pendingTriggerPollTimer?.cancel();
+    pendingTriggerPollTimer.cancel();
     await database.close();
     service.stopSelf();
     return;

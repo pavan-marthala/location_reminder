@@ -1,4 +1,4 @@
-package com.example.reminders
+package com.pk.reminders
 
 import android.app.AlarmManager
 import android.app.KeyguardManager
@@ -12,16 +12,16 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.WindowManager
-import com.example.reminders.geofence.FlutterPrefs
-import com.example.reminders.geofence.GeofenceManager
-import com.example.reminders.geofence.GeofenceSpec
+import com.pk.reminders.geofence.FlutterPrefs
+import com.pk.reminders.geofence.GeofenceManager
+import com.pk.reminders.geofence.GeofenceSpec
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    private val CHANNEL = "com.example.reminders/background_protection"
-    private val GEOFENCE_CHANNEL = "com.example.reminders/geofence"
+    private val CHANNEL = "com.pk.reminders/background_protection"
+    private val GEOFENCE_CHANNEL = "com.pk.reminders/geofence"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

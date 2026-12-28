@@ -9,7 +9,6 @@ import 'package:reminders/core/utils/app_button.dart';
 import 'package:reminders/core/utils/app_toast.dart';
 import 'package:reminders/core/routes/app_routes.dart';
 import 'package:reminders/core/services/settings_service.dart';
-import 'package:reminders/generated/assets.dart';
 import 'package:reminders/features/reminders/domain/entities/reminder_entity.dart';
 import 'package:reminders/features/reminders/domain/entities/location_selection_result.dart';
 import '../bloc/reminder_bloc.dart';

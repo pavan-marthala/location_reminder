@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_it/get_it.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:reminders/core/di/injection.dart';
 import 'package:reminders/core/services/alarm_service.dart';

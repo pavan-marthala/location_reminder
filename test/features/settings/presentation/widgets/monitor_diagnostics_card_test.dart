@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reminders/core/services/geofence_service.dart';
 import 'package:reminders/features/settings/presentation/widgets/monitor_diagnostics_card.dart';

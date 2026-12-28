@@ -8,7 +8,6 @@ import 'package:reminders/core/utils/app_button.dart';
 import 'package:reminders/core/utils/app_toast.dart';
 import 'package:reminders/core/di/injection.dart';
 import 'package:reminders/core/services/custom_tone_storage.dart';
-import 'package:reminders/core/utils/sized_context.dart';
 import 'package:reminders/generated/assets.dart';
 import '../../../infrastructure_validation/presentation/bloc/validation_bloc.dart';
 import '../../../infrastructure_validation/presentation/bloc/validation_event.dart';
@@ -161,7 +160,7 @@ class _SettingsPageView extends StatelessWidget {
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String>(
                           isExpanded: true,
-                          value:
+                          initialValue:
                               state.selectedAlarmTone != null &&
                                   (availableTones.any(
                                         (element) =>
@@ -291,7 +290,7 @@ class _SettingsPageView extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           DropdownButtonFormField<VibrationPattern>(
-                            value: state.selectedVibrationPattern,
+                            initialValue: state.selectedVibrationPattern,
                             dropdownColor: colors.card,
                             borderRadius: BorderRadius.circular(16),
                             items: VibrationPattern.values.map((pat) {

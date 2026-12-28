@@ -95,7 +95,7 @@ class AlarmServiceImpl implements AlarmService {
     // Trigger dynamic vibration patterns
     if (_settingsService.isVibrationEnabled()) {
       try {
-        final hasVib = await Vibration.hasVibrator() ?? false;
+        final hasVib = await Vibration.hasVibrator();
         if (hasVib) {
           final pattern = _settingsService.getVibrationPattern();
           debugPrint('[VIBRATION] Starting vibration pattern: ${pattern.name}');
