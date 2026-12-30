@@ -11,8 +11,6 @@ import 'package:reminders/core/services/settings_service.dart';
 import 'package:reminders/core/theme/app_theme.dart';
 import 'package:reminders/core/utils/app_button.dart';
 import 'package:reminders/core/utils/app_toast.dart';
-import 'package:go_router/go_router.dart';
-import 'package:reminders/core/routes/app_routes.dart';
 import '../bloc/validation_bloc.dart';
 import '../bloc/validation_event.dart';
 import '../bloc/validation_state.dart';
@@ -53,6 +51,12 @@ class _ValidationPageViewState extends State<_ValidationPageView>
   bool _protectionChecked = false;
   bool _requestingExemption = false;
 
+  /// Full-screen-intent special access (Android 14+). Without it, alarm
+  /// notifications post as heads-ups instead of taking over the lock
+  /// screen — asked for right after notifications are granted.
+  bool _canUseFullScreenIntent = false;
+  bool _fsiRequestPending = false;
+
   bool get _isAndroid =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
@@ -80,6 +84,7 @@ class _ValidationPageViewState extends State<_ValidationPageView>
     _pageController = PageController(initialPage: _currentStep);
     _checkLocationPermissionStatus();
     _refreshReadiness();
+    _refreshFullScreenIntent();
   }
 
   @override
@@ -99,6 +104,10 @@ class _ValidationPageViewState extends State<_ValidationPageView>
   /// location or the battery exemption. Re-read both whenever we come back.
   Future<void> _onResumed() async {
     await _refreshReadiness();
+    if (_fsiRequestPending) {
+      _fsiRequestPending = false;
+      await _refreshFullScreenIntent();
+    }
     if (!mounted) return;
     context.read<ValidationBloc>().add(const ValidationEvent.initialize());
 
@@ -149,6 +158,21 @@ class _ValidationPageViewState extends State<_ValidationPageView>
     return permission == LocationPermission.always && exempt;
   }
 
+  Future<void> _refreshFullScreenIntent() async {
+    if (!_isAndroid) return;
+    final granted = await getIt<BackgroundProtectionService>()
+        .canUseFullScreenIntent()
+        .catchError((Object _) => false);
+    if (mounted) {
+      setState(() => _canUseFullScreenIntent = granted);
+    }
+  }
+
+  Future<void> _openFullScreenIntentSettings() async {
+    _fsiRequestPending = true;
+    await getIt<BackgroundProtectionService>().openFullScreenIntentSettings();
+  }
+
   Future<void> _requestBatteryExemption() async {
     if (_requestingExemption) return;
     setState(() => _requestingExemption = true);
@@ -166,11 +190,14 @@ class _ValidationPageViewState extends State<_ValidationPageView>
   }
 
   Future<void> _openAppSettings() async {
-    // Open this app's permission screen directly: the generic
-    // application-details intent Geolocator fires resolves to no activity
-    // on some ColorOS builds, trapping users at "While using the app".
+    // Deep-link straight to the Location permission page (where "Allow
+    // all the time" lives). The generic App Info intent Geolocator fires
+    // resolves to no activity on some ColorOS builds, and even where it
+    // works it strands users several taps away from the actual setting.
     final opened = await getIt<BackgroundProtectionService>()
-        .openAppPermissionSettings()
+        .openAppPermissionSettings(
+          permission: 'android.permission.ACCESS_FINE_LOCATION',
+        )
         .catchError((Object _) => false);
     if (!opened && mounted) {
       context.read<ValidationBloc>().add(
@@ -204,19 +231,17 @@ class _ValidationPageViewState extends State<_ValidationPageView>
   }
 
   void _maybeAutoAdvance(ValidationState state) {
+    // Order is strict: Location → Notifications → Full-Screen → Completion.
+    // Never auto-advance past the notification step while full-screen
+    // access is still missing — that ask is part of this step (the CTA
+    // swaps once notifications are granted; see _buildNotificationStep).
     if (_currentStep == 1 && state.isBackgroundLocationPermissionGranted) {
       _goToPage(2);
-      // If notifications were already granted in a previous session, keep the
-      // flow moving instead of leaving the user on a completed step.
-      Future<void>.delayed(const Duration(milliseconds: 700), () {
-        if (!mounted || _currentStep != 2) return;
-        if (state.isNotificationPermissionGranted) {
-          _goToPage(3);
-        }
-      });
       return;
     }
-    if (_currentStep == 2 && state.isNotificationPermissionGranted) {
+    if (_currentStep == 2 &&
+        state.isNotificationPermissionGranted &&
+        _canUseFullScreenIntent) {
       _goToPage(3);
     }
   }
@@ -249,6 +274,10 @@ class _ValidationPageViewState extends State<_ValidationPageView>
             previous.errorMessage != current.errorMessage,
         listener: (context, state) async {
           await _checkLocationPermissionStatus();
+          // Refresh FSI whenever the bloc reports a permission change, so
+          // granting notifications immediately swaps the CTA to the
+          // full-screen-intent ask.
+          await _refreshFullScreenIntent();
           if (_locationRequestPending) {
             _locationRequestPending = false;
             if (mounted) {
@@ -481,27 +510,79 @@ class _ValidationPageViewState extends State<_ValidationPageView>
   Widget _buildNotificationStep() {
     final colors = context.appColors;
     final typography = context.appTypography;
+    // Strict order within this step: (1) normal notifications — asked
+    // first; (2) full-screen-intent access — asked only after (1) is
+    // granted, since without it alarms post as mere heads-ups. The
+    // "Skip For Now" secondary button remains the explicit escape hatch.
+    final needsNotificationPermission = !context
+        .read<ValidationBloc>()
+        .state
+        .isNotificationPermissionGranted;
+    final needsFullScreen =
+        _isAndroid && !needsNotificationPermission && !_canUseFullScreenIntent;
 
     return _OnboardingPageTemplate(
       key: const ValueKey('step_notification'),
       imagePath: 'assets/illustration_notification.png',
       headline: 'Stay Updated',
-      description:
-          'Notifications help us alert you when alarms trigger and provide important updates.',
+      description: needsFullScreen
+          ? 'Alarms take over the lock screen so you never miss them. '
+                'Allow full-screen notifications next — Android keeps this '
+                'in special app access.'
+          : 'Notifications help us alert you when alarms trigger and provide important updates.',
       perks: const [
         'Alarm notifications',
         'Reminder updates',
         'Monitoring status',
       ],
-      ctaButton: AppButton(
-        text: 'Allow Notifications',
-        color: colors.primary,
-        onPressed: () {
-          context.read<ValidationBloc>().add(
-            const ValidationEvent.requestNotificationPermission(),
-          );
-        },
-      ),
+      errorWidget: needsFullScreen
+          ? Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: colors.primary.withValues(alpha: 0.25),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.fullscreen_rounded,
+                    color: colors.primary,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Full-screen alarm display is not allowed yet. '
+                      'Without it, alarms only show as small notifications.',
+                      style: typography.bodySmall.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : null,
+      ctaButton: needsFullScreen
+          ? AppButton(
+              text: 'Allow Full-Screen Notifications',
+              color: colors.primary,
+              onPressed: _openFullScreenIntentSettings,
+            )
+          : AppButton(
+              text: 'Allow Notifications',
+              color: colors.primary,
+              onPressed: () {
+                context.read<ValidationBloc>().add(
+                  const ValidationEvent.requestNotificationPermission(),
+                );
+              },
+            ),
       secondaryButton: TextButton(
         onPressed: () => _goToPage(3),
         child: Text(
@@ -593,18 +674,11 @@ class _ValidationPageViewState extends State<_ValidationPageView>
             ),
             const SizedBox(height: 12),
           ],
-          AppButton(
-            width: double.infinity,
-            text: 'Review Background Protection',
-            color: colors.card,
-            textStyle: TextStyle(
-              color: colors.textPrimary,
-              fontWeight: FontWeight.bold,
-            ),
-            onPressed: () {
-              context.push(AppRoutes.backgroundProtection);
-            },
-          ),
+          // NOTE: no "Review Background Protection" button here on purpose.
+          // That page lives outside onboarding; the router redirect bounces
+          // incomplete onboarding back to validation, so pushing it from
+          // this step looped the user straight back to Step 1. OEM/battery
+          // review remains available from Settings after onboarding.
           const SizedBox(height: 12),
           AppButton(
             width: double.infinity,
