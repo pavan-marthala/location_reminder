@@ -39,9 +39,11 @@ class MockAlarmService implements AlarmService {
   @override
   Future<void> init() async {}
   @override
-  Future<void> playAlarm([String? customPath]) async {}
+  Future<void> playAlarm([String? tonePath, int? reminderId, String? title]) async {}
   @override
   Future<void> stopAlarm() async {}
+  @override
+  Future<int> pendingAlarmId() async => 0;
   @override
   bool get isPlaying => false;
 }
@@ -281,7 +283,8 @@ void main() {
     // Allow asynchronous operations to run
     await tester.pumpAndSettle();
 
-    // Verify that the title is displayed.
-    expect(find.text('Never Miss Your Stop Again'), findsOneWidget);
+    // The mocked permissions are all granted, so onboarding auto-advances to
+    // its finish step instead of the welcome step.
+    expect(find.text('You’re Ready To Go'), findsOneWidget);
   });
 }

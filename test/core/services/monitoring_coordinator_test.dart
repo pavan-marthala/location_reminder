@@ -90,8 +90,6 @@ class FakeReminderRepository implements ReminderRepository {
   @override
   Future<List<ReminderEntity>> getAllReminders() async => _reminders;
   @override
-  Future<int> reactivateExpiredSnoozes() async => 0;
-  @override
   Future<int> claimTrigger(int id, DateTime now) async => 0;
 
   void emit(List<ReminderEntity> reminders) {

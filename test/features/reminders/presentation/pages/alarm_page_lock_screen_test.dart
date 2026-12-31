@@ -45,9 +45,6 @@ class FakeReminderRepository implements ReminderRepository {
   Future<void> toggleReminder(int id, bool isEnabled) async {}
 
   @override
-  Future<int> reactivateExpiredSnoozes() async => 0;
-
-  @override
   Future<int> claimTrigger(int id, DateTime now) async => 0;
 }
 
@@ -59,7 +56,11 @@ class FakeAlarmService implements AlarmService {
   Future<void> init() async {}
 
   @override
-  Future<void> playAlarm([String? customPath]) async => playCalls++;
+  Future<void> playAlarm([String? tonePath, int? reminderId, String? title]) async =>
+      playCalls++;
+
+  @override
+  Future<int> pendingAlarmId() async => 0;
 
   @override
   Future<void> stopAlarm() async => stopCalls++;

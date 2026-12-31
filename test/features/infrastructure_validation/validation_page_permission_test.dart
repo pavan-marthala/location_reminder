@@ -82,9 +82,11 @@ class FakeAlarmService implements AlarmService {
   @override
   Future<void> init() async {}
   @override
-  Future<void> playAlarm([String? customPath]) async {}
+  Future<void> playAlarm([String? tonePath, int? reminderId, String? title]) async {}
   @override
   Future<void> stopAlarm() async {}
+  @override
+  Future<int> pendingAlarmId() async => 0;
   @override
   bool get isPlaying => false;
 }

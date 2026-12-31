@@ -159,10 +159,6 @@ void main() {
     print('\n=== SNOOZE TEST: Simulating snooze expiration (waiting 11 seconds) ===');
     await Future.delayed(const Duration(seconds: 11));
 
-    // Reactivate
-    print('\n=== SNOOZE TEST: Reactivating expired snoozes ===');
-    await datasource.reactivateExpiredSnoozes();
-
     await db.close();
   });
 }
