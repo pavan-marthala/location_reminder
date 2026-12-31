@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reminders/core/di/injection.dart';
 import 'package:reminders/core/theme/app_theme.dart';
@@ -10,7 +8,6 @@ import 'package:reminders/core/services/alarm_service.dart';
 import 'package:reminders/core/services/background_protection_service.dart';
 import 'package:reminders/core/services/alarm_scheduler_service.dart';
 import 'package:reminders/core/services/monitoring_coordinator.dart';
-import 'package:reminders/core/services/notification_service.dart';
 import 'package:reminders/features/reminders/domain/entities/reminder_entity.dart';
 import 'package:reminders/features/reminders/domain/repositories/reminder_repository.dart';
 
@@ -59,9 +56,12 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
 
   String _formatCurrentTime() {
     final now = DateTime.now();
-    final hour = now.hour.toString().padLeft(2, '0');
+    // 12-hour clock with AM/PM, e.g. "2:37 PM" and "12:05 AM".
+    final hour12 = now.hour % 12 == 0 ? 12 : now.hour % 12;
+    final hour = hour12.toString();
     final min = now.minute.toString().padLeft(2, '0');
-    return '$hour:$min';
+    final period = now.hour < 12 ? 'AM' : 'PM';
+    return '$hour:$min $period';
   }
 
   Future<void> _loadReminder() async {
@@ -96,17 +96,15 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
         // Start watching for external state changes (e.g. notification actions)
         _startWatchingReminder();
 
-        // The notification owns the sound while the process is dead. Now that
-        // the alarm screen is visible, cancel it and take over with looping
-        // audio so the sound plays once, continuously.
+        // The native ring normally already sounds for this alarm. This call is
+        // idempotent: it starts the tone only if it is not ringing yet.
         try {
-          if (widget.reminderId > 0) {
-            await getIt<NotificationService>().cancelAlarm(widget.reminderId);
+          if (reminder != null) {
+            await getIt<AlarmService>().playAlarm(reminder.alarmTone, widget.reminderId, reminder.title);
           }
-        } catch (_) {}
-        try {
-          await getIt<AlarmService>().playAlarm(reminder?.alarmTone);
-        } catch (_) {}
+        } catch (e) {
+          debugPrint('[ALARM] Tone start failed for ${widget.reminderId}: $e');
+        }
       }
     } catch (_) {
       if (mounted) {
@@ -115,7 +113,7 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
         });
         // Fallback to default alarm tone on error
         try {
-          await getIt<AlarmService>().playAlarm();
+          await getIt<AlarmService>().playAlarm(null, widget.reminderId);
         } catch (_) {}
       }
     }
@@ -222,90 +220,8 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
   }
 
   Future<void> _onSnooze(Duration duration) async {
-    debugPrint('[SNOOZE] User selected snooze');
-    debugPrint('[SNOOZE] Reminder ID: ${widget.reminderId}');
-    debugPrint('[SNOOZE] Duration selected: $duration');
-
+    debugPrint('[SNOOZE] User selected snooze for ${widget.reminderId} ($duration)');
     if (_isClosing) return;
-
-    // Check exact alarm permission on Android first
-    bool useExact = true;
-    if (Platform.isAndroid) {
-      final androidPlugin = getIt<FlutterLocalNotificationsPlugin>()
-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      final canSchedule = await androidPlugin?.canScheduleExactNotifications() ?? false;
-      if (!canSchedule) {
-        if (mounted) {
-          final result = await showDialog<bool>(
-            context: context,
-            barrierDismissible: false,
-            builder: (context) => AlertDialog(
-              title: const Text('Enable Precise Snooze Alarms'),
-              content: const Text(
-                'To ensure snoozed alarms ring exactly on time, Android requires permission to schedule precise alarms.',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context, false), // Continue Anyway
-                  child: const Text('Continue Anyway'),
-                ),
-                ElevatedButton(
-                  onPressed: () => Navigator.pop(context, true), // Enable Precise Alarms
-                  child: const Text('Enable Precise Alarms'),
-                ),
-              ],
-            ),
-          );
-
-          if (result == true) {
-            // Enable Precise Alarms
-            final observer = _ResumeDetector();
-            WidgetsBinding.instance.addObserver(observer);
-
-            await androidPlugin?.requestExactAlarmsPermission();
-
-            // Wait for app to pause (move to background settings screen) or timeout after 1 second
-            final didPause = await observer.onPause
-                .timeout(const Duration(seconds: 1), onTimeout: () => false)
-                .then((_) => true);
-
-            if (didPause) {
-              // Wait for user to return to the app
-              await observer.onResume;
-            }
-
-            WidgetsBinding.instance.removeObserver(observer);
-
-            // Re-check after returning
-            final finalCanSchedule = await androidPlugin?.canScheduleExactNotifications() ?? false;
-            if (finalCanSchedule) {
-              useExact = true;
-            } else {
-              useExact = false;
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Snooze timing may be delayed while the device is idle.'),
-                    duration: Duration(seconds: 4),
-                  ),
-                );
-              }
-            }
-          } else {
-            // Continue Anyway
-            useExact = false;
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Snooze timing may be delayed while the device is idle.'),
-                  duration: Duration(seconds: 4),
-                ),
-              );
-            }
-          }
-        }
-      }
-    }
 
     _isClosing = true;
 
@@ -331,7 +247,7 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
         updatedAt: now,
       );
       await getIt<ReminderRepository>().updateReminder(updated);
-      await getIt<AlarmSchedulerService>().scheduleSnooze(widget.reminderId, duration, forceExact: useExact);
+      await getIt<AlarmSchedulerService>().scheduleSnooze(widget.reminderId, duration);
     } catch (_) {}
 
     if (mounted) {
@@ -615,26 +531,5 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
         ),
       ),
     );
-  }
-}
-
-class _ResumeDetector extends WidgetsBindingObserver {
-  final Completer<void> _resumeCompleter = Completer<void>();
-  final Completer<void> _pauseCompleter = Completer<void>();
-
-  Future<void> get onPause => _pauseCompleter.future;
-  Future<void> get onResume => _resumeCompleter.future;
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
-      if (!_pauseCompleter.isCompleted) {
-        _pauseCompleter.complete();
-      }
-    } else if (state == AppLifecycleState.resumed) {
-      if (!_resumeCompleter.isCompleted) {
-        _resumeCompleter.complete();
-      }
-    }
   }
 }

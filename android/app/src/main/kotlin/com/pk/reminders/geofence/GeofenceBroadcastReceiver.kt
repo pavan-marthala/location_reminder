@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.Geofence
 import com.google.android.gms.location.GeofencingEvent
+import com.pk.reminders.alarm.AlarmRinger
 import id.flutter.flutter_background_service.BackgroundService
 
 /**
@@ -45,9 +46,8 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
                 "Target entered for reminder ${target.first}",
             )
             PendingTrigger.set(context, target.first)
-            val title = GeofenceManager.load(context)
-                .firstOrNull { it.id == target.first }?.title ?: "Reminder"
-            AlarmNotifier.show(context, target.first, title)
+            val spec = GeofenceManager.load(context).firstOrNull { it.id == target.first }
+            AlarmRinger.start(context, target.first, spec?.title ?: "Reminder", spec?.tone)
         } else {
             val approachId = triggered.first().first
             Log.i(TAG, "Approach geofence entered for reminder $approachId")

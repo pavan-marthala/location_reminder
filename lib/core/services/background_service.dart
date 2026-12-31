@@ -11,7 +11,6 @@ import 'package:geolocator/geolocator.dart' as geo;
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
-import 'package:audioplayers/audioplayers.dart';
 import 'package:reminders/core/database/app_database.dart';
 import 'package:reminders/core/services/alarm_notification_details.dart';
 import 'package:reminders/core/services/pending_trigger_service.dart';
@@ -135,51 +134,6 @@ class BackgroundServiceImpl implements BackgroundService {
   }
 }
 
-class SnoozeTimerManager {
-  final Map<int, Timer> _activeTimers = {};
-  final Future<void> Function() _onTimerExpired;
-
-  SnoozeTimerManager({required Future<void> Function() onTimerExpired})
-      : _onTimerExpired = onTimerExpired;
-
-  void syncTimers(List<ReminderData> enabledReminders) {
-    final now = DateTime.now();
-    final activeIds = <int>{};
-
-    for (final r in enabledReminders) {
-      if (r.status == 'snoozed' && r.snoozedUntil != null) {
-        if (r.snoozedUntil!.isAfter(now)) {
-          activeIds.add(r.id);
-          if (!_activeTimers.containsKey(r.id)) {
-            final duration = r.snoozedUntil!.difference(now);
-            debugPrint('[SNOOZE_MANAGER] Scheduling timer for reminder ${r.id} in $duration');
-            _activeTimers[r.id] = Timer(duration, () async {
-              debugPrint('[SNOOZE_MANAGER] Timer expired for reminder ${r.id}');
-              _activeTimers.remove(r.id);
-              await _onTimerExpired();
-            });
-          }
-        }
-      }
-    }
-
-    // Cancel any timers that are no longer in 'snoozed' status in the database
-    final removedIds = _activeTimers.keys.where((id) => !activeIds.contains(id)).toList();
-    for (final id in removedIds) {
-      debugPrint('[SNOOZE_MANAGER] Cancelling timer for reminder $id');
-      _activeTimers[id]?.cancel();
-      _activeTimers.remove(id);
-    }
-  }
-
-  void cancelAll() {
-    for (final timer in _activeTimers.values) {
-      timer.cancel();
-    }
-    _activeTimers.clear();
-  }
-}
-
 @pragma('vm:entry-point')
 void onStart(ServiceInstance service) async {
   final isolateStartDateTime = DateTime.now();
@@ -255,11 +209,6 @@ void onStart(ServiceInstance service) async {
   /// the process alive on long drives instead of burning battery at full
   /// accuracy for hours.
   Future<void> Function(double nearestDistanceMeters)? onNearestDistanceChanged;
-
-  late Future<void> Function() handleRefreshRef;
-  final snoozeTimerManager = SnoozeTimerManager(onTimerExpired: () async {
-    await handleRefreshRef();
-  });
 
   // Helper to log event to console
   Future<void> logEvent(String tag, String event, {String? details}) async {
@@ -417,6 +366,26 @@ void onStart(ServiceInstance service) async {
     );
   }
 
+  /// Waits for the native ring to report it is ringing this reminder, and
+  /// posts the fallback notification only if it does not.
+  Future<void> notifyIfNotRinging({
+    required int reminderId,
+    required String reminderTitle,
+    required bool vibrate,
+  }) async {
+    await Future<void>.delayed(const Duration(seconds: 3));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      if (prefs.getInt('alarm_ringing_id') == reminderId) return;
+    } catch (_) {}
+    await showAlarmNotification(
+      reminderId: reminderId,
+      reminderTitle: reminderTitle,
+      vibrate: vibrate,
+    );
+  }
+
   /// Consumes the reminder id written by the native geofence receiver. This is
   /// the path used when Play Services detected the arrival while the app was
   /// dead, so we cannot rely on the live position stream having fired.
@@ -472,7 +441,6 @@ void onStart(ServiceInstance service) async {
   // Check persisted reminders directly from SQLite to determine if monitoring work exists
   datasource = ReminderLocalDatasourceImpl(database);
   pendingTriggers = PendingTriggerService(await SharedPreferences.getInstance());
-  await datasource.reactivateExpiredSnoozes();
 
   // Handle a geofence arrival that woke us from a killed state before deciding
   // whether there is any monitoring work left.
@@ -518,24 +486,6 @@ void onStart(ServiceInstance service) async {
 
   await logEvent('[BACKGROUND_ISOLATE]', 'RESUMING_MONITORING', details: 'Active work count: ${activeWorkReminders.length}');
 
-  // Initialize audio player
-  final audioPlayer = AudioPlayer();
-  await audioPlayer.setAudioContext(
-    AudioContext(
-      android: const AudioContextAndroid(
-        isSpeakerphoneOn: true,
-        stayAwake: true,
-        contentType: AndroidContentType.music,
-        usageType: AndroidUsageType.alarm,
-        audioFocus: AndroidAudioFocus.gainTransient,
-      ),
-      iOS: AudioContextIOS(
-        category: AVAudioSessionCategory.playback,
-        options: const {},
-      ),
-    ),
-  );
-
   StreamSubscription<geo.Position>? positionSubscription;
   int streamGeneration = 0;
   int currentAdaptiveBucket = -1;
@@ -555,18 +505,8 @@ void onStart(ServiceInstance service) async {
     pendingTriggerPollTimer?.cancel();
     await positionSubscription?.cancel();
     positionSubscription = null;
-    try {
-      await audioPlayer.stop();
-      await audioPlayer.dispose();
-    } catch (_) {}
     await database.close();
     service.stopSelf();
-  });
-
-  service.on('stopAlarm').listen((event) async {
-    try {
-      await audioPlayer.stop();
-    } catch (_) {}
   });
 
   // Verify Location Services & Permissions
@@ -628,11 +568,6 @@ void onStart(ServiceInstance service) async {
     }
 
     try {
-      final reactivatedCount = await datasource.reactivateExpiredSnoozes();
-      if (reactivatedCount > 0) {
-        await logEvent('[SNOOZE]', 'REACTIVATED_EXPIRED_SNOOZES', details: 'Count: $reactivatedCount');
-      }
-
       final currentEnabled = await (database.select(
         database.reminders,
       )..where((t) => t.isEnabled.equals(true))).get();
@@ -690,11 +625,14 @@ void onStart(ServiceInstance service) async {
           final prefs = await SharedPreferences.getInstance();
           final vibrate = prefs.getBool('vibration_enabled') ?? true;
 
-          await showAlarmNotification(
+          // The main isolate starts the native ring on this event. If nothing
+          // rings within a few seconds (the app process is gone), fall back to
+          // the alarm notification so the arrival is never silent.
+          unawaited(notifyIfNotRinging(
             reminderId: reminder.id,
             reminderTitle: reminder.title,
             vibrate: vibrate,
-          );
+          ));
 
           final data = {
             'time': triggerTime.toIso8601String(),
@@ -796,12 +734,7 @@ void onStart(ServiceInstance service) async {
     isRefreshing = false;
   }
 
-  handleRefreshRef = handleRefresh;
-
   service.on('refreshMonitoring').listen((event) async {
-    final currentEnabled = await (database.select(database.reminders)
-      ..where((t) => t.isEnabled.equals(true))).get();
-    snoozeTimerManager.syncTimers(currentEnabled);
     await handlePendingGeofenceTrigger();
     await handleRefresh();
   });
@@ -918,7 +851,6 @@ void onStart(ServiceInstance service) async {
 
   // Initial geofence evaluation (also selects the first sampling bucket).
   if (firstPosition != null) {
-    snoozeTimerManager.syncTimers(allEnabled);
     await evaluatePosition(firstPosition, isInitial: true);
   }
 

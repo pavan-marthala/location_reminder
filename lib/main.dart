@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:reminders/core/services/alarm_service.dart';
+import 'package:reminders/features/reminders/domain/repositories/reminder_repository.dart';
 import 'package:reminders/core/routes/app_routes.dart';
 import 'package:reminders/core/theme/app_theme.dart';
 import 'package:reminders/features/splash/presentation/pages/splash_page.dart';
@@ -116,16 +119,25 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         debugPrint("[MAIN] Event received");
 
         debugPrint(event.toString());
-        // Trigger DB reactive watchers on any background isolate state changes
-        try {
-          final db = getIt<AppDatabase>();
-          db.markTablesUpdated([db.reminders]);
-        } catch (_) {}
+        // Only a trigger changes reminder data in the background isolate.
+        // The state_change and check heartbeats used to notify the DB watchers
+        // too, which re-ran the monitoring evaluation in a loop while a snooze
+        // was pending.
+        if (event['status'] == 'triggered') {
+          try {
+            final db = getIt<AppDatabase>();
+            db.markTablesUpdated([db.reminders]);
+          } catch (_) {}
+        }
 
         if (event['status'] == 'triggered') {
           final id = event['reminderId'] as int?;
           final title = event['reminderTitle'] as String?;
           if (id != null) {
+            // Audio does not need a frame: start the tone now, so it plays even
+            // while the activity is in the background and AlarmPage has not
+            // been built yet.
+            unawaited(_startAlarmTone(id, title));
             _openAlarm(id, title);
           }
         }
@@ -137,7 +149,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _routerReady = true;
       _flushQueuedAlarm();
-      _openPendingAlarmFromNotification();
+      unawaited(_openPendingAlarm());
     });
   }
 
@@ -158,13 +170,22 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           debugPrint('[MAIN] Resume monitoring recovery failed: $e');
         });
 
-    _openPendingAlarmFromNotification();
+    unawaited(_openPendingAlarm());
   }
 
   /// Opens the alarm screen exactly once per reminder. Duplicate triggered
   /// events (the isolate re-emits them) are dropped while a push is in flight
   /// or the route is already present; events arriving before the first frame
   /// are queued instead of lost.
+  Future<void> _startAlarmTone(int id, String? title) async {
+    try {
+      final reminder = await getIt<ReminderRepository>().getReminderById(id);
+      await getIt<AlarmService>().playAlarm(reminder?.alarmTone, id, title ?? reminder?.title);
+    } catch (e) {
+      debugPrint('[ALARM] Tone start at trigger failed for $id: $e');
+    }
+  }
+
   void _openAlarm(int id, String? title) {
     if (!_routerReady) {
       _queuedAlarmId = id;
@@ -209,14 +230,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     _openAlarm(id, title);
   }
 
-  /// A full-screen alarm notification may have launched the app from a killed
-  /// state. Open the alarm screen once the router is ready.
-  void _openPendingAlarmFromNotification() {
+  /// Opens the alarm screen for any alarm still waiting to be handled. The
+  /// native ring records the pending reminder, and the screen stays pending
+  /// until it is dismissed or snoozed. Covers ringing with the screen locked,
+  /// a tap on the notification, and a cold start from it.
+  Future<void> _openPendingAlarm() async {
     if (!mounted) return;
-    final reminderId = getIt<NotificationService>()
-        .takePendingLaunchReminderId();
-    if (reminderId == null || reminderId <= 0) return;
-    _openAlarm(reminderId, 'Reminder');
+    final nativeId = await getIt<AlarmService>().pendingAlarmId();
+    final launchId = getIt<NotificationService>().takePendingLaunchReminderId();
+    final id = nativeId > 0 ? nativeId : (launchId ?? 0);
+    if (id <= 0) return;
+    _openAlarm(id, 'Reminder');
   }
 
   @override

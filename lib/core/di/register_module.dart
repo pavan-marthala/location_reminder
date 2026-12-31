@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -32,6 +31,4 @@ abstract class RegisterModule {
   FlutterLocalNotificationsPlugin get localNotifications =>
       FlutterLocalNotificationsPlugin();
 
-  @lazySingleton
-  AudioPlayer get audioPlayer => AudioPlayer();
 }

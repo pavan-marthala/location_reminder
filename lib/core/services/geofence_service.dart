@@ -115,6 +115,7 @@ class GeofenceServiceImpl implements GeofenceService {
                 'latitude': r.latitude,
                 'longitude': r.longitude,
                 'radiusMeters': r.radiusMeters,
+                'tone': r.alarmTone,
               },
             )
             .toList(),

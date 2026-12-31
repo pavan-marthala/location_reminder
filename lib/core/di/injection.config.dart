@@ -8,7 +8,6 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:audioplayers/audioplayers.dart' as _i6;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'
     as _i5;
 import 'package:get_it/get_it.dart' as _i1;
@@ -72,7 +71,6 @@ extension GetItInjectableX on _i1.GetIt {
     gh.singleton<_i4.AppDatabase>(() => registerModule.database);
     gh.lazySingleton<_i5.FlutterLocalNotificationsPlugin>(
         () => registerModule.localNotifications);
-    gh.lazySingleton<_i6.AudioPlayer>(() => registerModule.audioPlayer);
     gh.lazySingleton<_i7.ReminderQueryService>(
         () => const _i7.ReminderQueryService());
     gh.lazySingleton<_i8.DuplicateDetectionService>(
@@ -119,10 +117,8 @@ extension GetItInjectableX on _i1.GetIt {
         () => _i23.UpdateReminderUseCase(gh<_i12.ReminderRepository>()));
     gh.factory<_i24.CreateReminderUseCase>(
         () => _i24.CreateReminderUseCase(gh<_i12.ReminderRepository>()));
-    gh.lazySingleton<_i25.AlarmService>(() => _i25.AlarmServiceImpl(
-          gh<_i6.AudioPlayer>(),
-          gh<_i14.SettingsService>(),
-        ));
+    gh.lazySingleton<_i25.AlarmService>(
+        () => _i25.AlarmServiceImpl(gh<_i14.SettingsService>()));
     gh.lazySingleton<_i26.AppRoutingNotifier>(
         () => _i26.AppRoutingNotifier(gh<_i18.PermissionValidationService>()));
     gh.factory<_i27.ReminderBloc>(() => _i27.ReminderBloc(

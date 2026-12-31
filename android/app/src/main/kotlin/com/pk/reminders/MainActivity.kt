@@ -12,6 +12,8 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.WindowManager
+import com.pk.reminders.alarm.AlarmRinger
+import com.pk.reminders.alarm.AlarmScheduler
 import com.pk.reminders.geofence.FlutterPrefs
 import com.pk.reminders.geofence.GeofenceManager
 import com.pk.reminders.geofence.GeofenceSpec
@@ -22,9 +24,11 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.pk.reminders/background_protection"
     private val GEOFENCE_CHANNEL = "com.pk.reminders/geofence"
+    private val ALARM_CHANNEL = "com.pk.reminders/alarm"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        handleAlarmFire(intent)
         // Lock-screen presentation is alarm-only: the native alarm poster
         // writes a pending signal before launching us via full-screen intent.
         // Normal launches while locked must require unlock.
@@ -36,8 +40,31 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        handleAlarmFire(intent)
         if (hasPendingAlarmSignal()) {
             applyAlarmLockScreenFlags()
+        }
+    }
+
+    /**
+     * The alarm fired: this activity was launched by the alarm-clock
+     * PendingIntent. Start ringing here, while the activity is in front, so
+     * the ring service is never started from a frozen background process.
+     */
+    private fun handleAlarmFire(intent: Intent?) {
+        when (intent?.action) {
+            AlarmScheduler.ACTION_FIRE -> {
+                val id = intent.getIntExtra(AlarmRinger.EXTRA_ID, 0)
+                val title = intent.getStringExtra(AlarmRinger.EXTRA_TITLE) ?: "Reminder"
+                val tone = intent.getStringExtra(AlarmRinger.EXTRA_TONE)
+                // Handle each launch once, even if the activity is recreated.
+                intent.action = null
+                AlarmRinger.start(this, id, title, tone)
+            }
+            AlarmRinger.ACTION_STOP -> {
+                intent.action = null
+                AlarmRinger.stop(this)
+            }
         }
     }
 
@@ -84,6 +111,39 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ALARM_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "scheduleAlarm" -> {
+                    val id = (call.argument<Number>("id"))?.toInt() ?: 0
+                    val title = call.argument<String>("title") ?: "Reminder"
+                    val tone = call.argument<String>("tone")
+                    val triggerAtMs = (call.argument<Number>("triggerAtMs"))?.toLong() ?: 0L
+                    AlarmScheduler.schedule(this, id, title, tone, triggerAtMs)
+                    result.success(true)
+                }
+                "cancelAlarm" -> {
+                    val id = (call.argument<Number>("id"))?.toInt() ?: 0
+                    AlarmScheduler.cancel(this, id)
+                    result.success(true)
+                }
+                "startRinging" -> {
+                    val id = (call.argument<Number>("id"))?.toInt() ?: 0
+                    val title = call.argument<String>("title") ?: "Reminder"
+                    val tone = call.argument<String>("tone")
+                    AlarmRinger.start(this, id, title, tone)
+                    result.success(true)
+                }
+                "stopRinging" -> {
+                    AlarmRinger.acknowledge(this)
+                    clearAlarmLockScreen()
+                    result.success(true)
+                }
+                "pendingAlarmId" -> {
+                    result.success(FlutterPrefs.readLong(this, AlarmRinger.KEY_PENDING) ?: 0L)
+                }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "isIgnoringBatteryOptimizations" -> {

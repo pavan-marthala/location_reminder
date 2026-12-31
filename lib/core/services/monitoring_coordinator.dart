@@ -117,8 +117,6 @@ class MonitoringCoordinatorImpl implements MonitoringCoordinator {
       'time=$timeStr'
     );
 
-    await _reactivateExpiredSnoozes();
-
     final explicitlyEnabled = _settingsService.isMonitoringEnabled();
     final reminders = await _reminderRepository.getAllReminders();
     debugPrint('[COORDINATOR] Total reminders: ${reminders.length}');
@@ -145,14 +143,6 @@ class MonitoringCoordinatorImpl implements MonitoringCoordinator {
     );
 
     debugPrint('[COORDINATOR] Evaluation finished id=$cycleId');
-  }
-
-  Future<void> _reactivateExpiredSnoozes() async {
-    final reactivatedCount =
-        await _reminderRepository.reactivateExpiredSnoozes();
-    if (reactivatedCount > 0) {
-      debugPrint('[SNOOZE] Reactivated $reactivatedCount expired snoozed reminders.');
-    }
   }
 
   Future<void> _syncGeofences(
@@ -211,18 +201,20 @@ class MonitoringCoordinatorImpl implements MonitoringCoordinator {
           reminders.where(GeofenceFingerprint.isMonitorable).toList();
       final fingerprint = GeofenceFingerprint.compute(active);
 
-      // Even with an unchanged fingerprint, a pending snooze must reach the
-      // native clear/schedule path so the watchdog arms (see flag write
-      // above); the fingerprint alone does not capture that state.
-      if (!force &&
-          fingerprint == _lastSyncedFingerprint &&
-          !(active.isEmpty && hasPendingSnooze)) {
+      // The watchdog snooze state is written above on every run, so a pending
+      // snooze does not need the native sync path to arm it. Skipping an
+      // unchanged fingerprint here stops the repeated clear/sync loop.
+      if (!force && fingerprint == _lastSyncedFingerprint) {
         debugPrint('[COORDINATOR] Geofence fingerprint unchanged, skipping sync');
         return;
       }
 
       if (active.isEmpty) {
-        await geofenceService.clearAll();
+        // Clear only if geofences are still registered; repeated clears with
+        // nothing to clear added work on every evaluation during a snooze.
+        if (_lastSyncedFingerprint != '') {
+          await geofenceService.clearAll();
+        }
         _lastSyncedFingerprint = '';
         return;
       }
