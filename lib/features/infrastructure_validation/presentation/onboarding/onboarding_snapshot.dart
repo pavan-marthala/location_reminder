@@ -24,8 +24,7 @@ class OnboardingSnapshot {
 
   /// Gate for the final step: background location and battery exemption.
   /// Notifications and full-screen access are not required to finish.
-  bool get canFinish =>
-      location == LocationPermission.always && batteryExempt;
+  bool get canFinish => location == LocationPermission.always && batteryExempt;
 }
 
 /// Reads the current permission state. Failures fall back to "not granted",
@@ -40,16 +39,17 @@ Future<OnboardingSnapshot> readOnboardingSnapshot({
 
   var notifications = false;
   try {
-    notifications = await getIt<NotificationService>().areNotificationsEnabled();
+    notifications = await getIt<NotificationService>()
+        .areNotificationsEnabled();
   } catch (_) {}
 
   var fullScreen = true;
   var batteryExempt = true;
   if (isAndroid) {
     final bg = getIt<BackgroundProtectionService>();
-    fullScreen = await bg
-        .canUseFullScreenIntent()
-        .catchError((Object _) => false);
+    fullScreen = await bg.canUseFullScreenIntent().catchError(
+      (Object _) => false,
+    );
     try {
       batteryExempt = await bg.isIgnoringBatteryOptimizations();
     } catch (_) {

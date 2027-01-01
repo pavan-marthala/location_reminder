@@ -29,31 +29,11 @@ class PermissionValidationServiceImpl implements PermissionValidationService {
     this._notificationService,
   );
 
+  /// The app opens once onboarding is finished. Skipped permissions are not a
+  /// blocker: the user can grant them later from inside the app.
   @override
   Future<bool> isAppReady() async {
-    final locationReady = await isLocationAlwaysGranted();
-    final notificationReady = await isNotificationGranted();
-    final onboardingCompleted = getIt<SettingsService>().isOnboardingCompleted();
-    final reliabilityReady = await _isBackgroundReliabilityReady();
-    return locationReady &&
-        notificationReady &&
-        onboardingCompleted &&
-        reliabilityReady;
-  }
-
-  /// Background monitoring can only survive screen lock and Doze when the app
-  /// is exempt from battery optimizations. Without the exemption the platform
-  /// also refuses to restart the location foreground service from a background
-  /// broadcast (Android 12+), so this is a hard requirement on Android.
-  Future<bool> _isBackgroundReliabilityReady() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return true;
-    try {
-      return await getIt<BackgroundProtectionService>()
-          .isIgnoringBatteryOptimizations();
-    } catch (e) {
-      debugPrint('[PERMISSIONS] Battery exemption check failed: $e');
-      return false;
-    }
+    return getIt<SettingsService>().isOnboardingCompleted();
   }
 
   /// "While using the app" is not enough: geofences and the foreground

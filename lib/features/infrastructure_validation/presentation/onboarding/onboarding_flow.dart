@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reminders/core/di/injection.dart';
 import 'package:reminders/core/services/app_routing_notifier.dart';
@@ -21,7 +20,6 @@ import 'steps/full_screen_step.dart';
 import 'steps/location_step.dart';
 import 'steps/notification_step.dart';
 import 'steps/welcome_step.dart';
-import 'widgets/onboarding_progress.dart';
 
 /// The onboarding flow: page view, routing, and the actions behind each step.
 ///
@@ -140,14 +138,14 @@ class _OnboardingFlowState extends State<OnboardingFlow>
     // No setState: the denied notice must wait for the bloc listener.
     _locationRequestPending = true;
     context.read<ValidationBloc>().add(
-          const ValidationEvent.requestLocationPermission(),
-        );
+      const ValidationEvent.requestLocationPermission(),
+    );
   }
 
   void _requestNotifications() {
     context.read<ValidationBloc>().add(
-          const ValidationEvent.requestNotificationPermission(),
-        );
+      const ValidationEvent.requestNotificationPermission(),
+    );
   }
 
   /// Opens the location permission page. Falls back to the bloc's settings
@@ -160,8 +158,8 @@ class _OnboardingFlowState extends State<OnboardingFlow>
         .catchError((Object _) => false);
     if (!opened && mounted) {
       context.read<ValidationBloc>().add(
-            const ValidationEvent.openAppSettings(),
-          );
+        const ValidationEvent.openAppSettings(),
+      );
     }
   }
 
@@ -183,29 +181,9 @@ class _OnboardingFlowState extends State<OnboardingFlow>
     }
   }
 
+  /// Finishes onboarding. Skipped permissions never block this: the user can
+  /// grant them later from inside the app.
   Future<void> _finish() async {
-    final snapshot = await _refresh();
-    if (!mounted) return;
-
-    if (!snapshot.canFinish) {
-      if (snapshot.location != LocationPermission.always) {
-        showErrorToast(
-          message: 'Set location access to “Allow all the time” first.',
-        );
-        _goTo(snapshot.location == LocationPermission.whileInUse
-            ? OnboardingStep.locationAlways
-            : OnboardingStep.locationWhileInUse);
-      } else {
-        showErrorToast(
-          message: 'Allow background activity so reminders keep working.',
-        );
-        _goTo(OnboardingStep.backgroundActivity);
-      }
-      return;
-    }
-
-    // Everything the app needs is in place: mark onboarding done and let the
-    // router move to home.
     await getIt<SettingsService>().setOnboardingCompleted(true);
     await getIt<AppRoutingNotifier>().notifyPermissionChanged();
   }
@@ -230,58 +208,46 @@ class _OnboardingFlowState extends State<OnboardingFlow>
                       current.isNotificationPermissionGranted ||
                   previous.errorMessage != current.errorMessage,
               listener: (context, state) => _onBlocChange(state),
-              child: Stack(
+              // Each step draws its own background, progress bar and skip
+              // control, so the flow only lays out the pages.
+              child: PageView(
+                controller: _pageController,
+                physics: const NeverScrollableScrollPhysics(),
                 children: [
-                  PageView(
-                    controller: _pageController,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: [
-                      WelcomeStep(
-                        onContinue: () =>
-                            _goTo(OnboardingStep.locationWhileInUse),
-                      ),
-                      LocationStep(
-                        location: snapshot.location,
-                        hasRequested: _hasRequestedLocation,
-                        onRequest: _requestLocation,
-                        onOpenSettings: _openLocationSettings,
-                      ),
-                      BackgroundLocationStep(
-                        location: snapshot.location,
-                        onOpenSettings: _openLocationSettings,
-                      ),
-                      NotificationStep(
-                        onAllow: _requestNotifications,
-                        onSkip: () =>
-                            _goTo(OnboardingStep.backgroundActivity),
-                      ),
-                      FullScreenStep(
-                        onAllow: _openFullScreenSettings,
-                        onSkip: () =>
-                            _goTo(OnboardingStep.backgroundActivity),
-                      ),
-                      BackgroundActivityStep(
-                        isBusy: _requestingExemption,
-                        onAllow: _requestBatteryExemption,
-                      ),
-                      FinishStep(
-                        location: snapshot.location,
-                        batteryExempt: snapshot.batteryExempt,
-                        isBusy: _requestingExemption,
-                        onOpenLocationSettings: _openLocationSettings,
-                        onAllowBackground: _requestBatteryExemption,
-                        onStart: _finish,
-                      ),
-                    ],
+                  WelcomeStep(
+                    onContinue: () => _goTo(OnboardingStep.locationWhileInUse),
                   ),
-                  Positioned(
-                    top: MediaQuery.paddingOf(context).top + 12,
-                    left: 20,
-                    right: 20,
-                    child: OnboardingProgress(
-                      current: _step.index,
-                      total: OnboardingStep.values.length,
-                    ),
+                  LocationStep(
+                    location: snapshot.location,
+                    hasRequested: _hasRequestedLocation,
+                    onRequest: _requestLocation,
+                    onOpenSettings: _openLocationSettings,
+                    onSkip: () => _goTo(OnboardingStep.locationAlways),
+                  ),
+                  BackgroundLocationStep(
+                    location: snapshot.location,
+                    onOpenSettings: _openLocationSettings,
+                    onSkip: () => _goTo(OnboardingStep.notifications),
+                  ),
+                  NotificationStep(
+                    onAllow: _requestNotifications,
+                    onSkip: () => _goTo(OnboardingStep.backgroundActivity),
+                  ),
+                  FullScreenStep(
+                    onAllow: _openFullScreenSettings,
+                    onSkip: () => _goTo(OnboardingStep.backgroundActivity),
+                  ),
+                  BackgroundActivityStep(
+                    isBusy: _requestingExemption,
+                    onAllow: _requestBatteryExemption,
+                    onSkip: () => _goTo(OnboardingStep.finish),
+                  ),
+                  FinishStep(
+                    location: snapshot.location,
+                    batteryExempt: snapshot.batteryExempt,
+                    notificationsEnabled: snapshot.notificationsEnabled,
+                    fullScreenAllowed: snapshot.fullScreenAllowed,
+                    onStart: _finish,
                   ),
                 ],
               ),

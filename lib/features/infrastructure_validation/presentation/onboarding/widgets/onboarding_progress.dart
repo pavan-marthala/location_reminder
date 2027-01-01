@@ -1,38 +1,38 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:reminders/core/theme/app_theme.dart';
 
-/// Top progress bar: one segment per step, completed, current or upcoming.
+import 'onboarding_palette.dart';
+
+/// Top progress bar: one segment per step. The current segment is wider.
+/// Completed and current segments use the accent colour; upcoming ones are
+/// faded text colour.
 class OnboardingProgress extends StatelessWidget {
   final int current;
   final int total;
+  final OnboardingPalette palette;
 
   const OnboardingProgress({
     super.key,
     required this.current,
     required this.total,
+    required this.palette,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-
     return Row(
       children: List.generate(total, (index) {
-        final isCompleted = index < current;
-        final isActive = index == current;
-        return Expanded(
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            height: 5,
-            decoration: BoxDecoration(
-              color: isCompleted
-                  ? colors.primary
-                  : isActive
-                      ? colors.primary.withValues(alpha: 0.5)
-                      : colors.white.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(3),
-            ),
+        final isReached = index <= current;
+        final isCurrent = index == current;
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          width: isCurrent ? 34 : 18,
+          height: 4,
+          margin: EdgeInsets.only(right: index == total - 1 ? 0 : 5),
+          decoration: BoxDecoration(
+            color: isReached
+                ? palette.accent
+                : palette.text.withValues(alpha: 0.25),
+            borderRadius: BorderRadius.circular(2),
           ),
         );
       }),

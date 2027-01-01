@@ -1,94 +1,160 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:reminders/core/theme/app_theme.dart';
-import 'package:reminders/core/utils/app_button.dart';
 
-import '../widgets/onboarding_banner.dart';
+import '../onboarding_step.dart';
+import '../widgets/dashed_border_painter.dart';
+import '../widgets/onboarding_action_button.dart';
+import '../widgets/onboarding_chip.dart';
+import '../widgets/onboarding_palette.dart';
+import '../widgets/onboarding_skip_button.dart';
 import '../widgets/onboarding_template.dart';
 
-/// Step 6: final step. Starts the app only when location is "Allow all the
-/// time" and background activity is allowed; otherwise it says what is
-/// missing and offers the matching action.
+/// Final step. Shows the status of each permission and opens the app. Missing
+/// permissions are shown as dashed chips; they never block the user, who can
+/// grant them later from inside the app.
 class FinishStep extends StatelessWidget {
   final LocationPermission location;
   final bool batteryExempt;
-  final bool isBusy;
-  final VoidCallback onOpenLocationSettings;
-  final VoidCallback onAllowBackground;
+  final bool notificationsEnabled;
+  final bool fullScreenAllowed;
   final VoidCallback onStart;
 
   const FinishStep({
     super.key,
     required this.location,
     required this.batteryExempt,
-    required this.isBusy,
-    required this.onOpenLocationSettings,
-    required this.onAllowBackground,
+    required this.notificationsEnabled,
+    required this.fullScreenAllowed,
     required this.onStart,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final needsLocation = location != LocationPermission.always;
-    final needsBattery = !batteryExempt;
-    final blocked = needsLocation || needsBattery;
+    final palette = OnboardingPalettes.done;
+    final hasAnyLocation =
+        location == LocationPermission.whileInUse ||
+        location == LocationPermission.always;
 
     return OnboardingTemplate(
-      imagePath: 'assets/illustration_completion.png',
-      headline: blocked ? 'One Last Step' : 'You’re Ready To Go',
-      description: blocked
-          ? 'Android can only keep location monitoring alive while the phone is idle if background access and battery rules allow it.'
-          : 'Create your first destination reminder and never miss your stop again.',
-      perks: const [
-        'Play Services geofence monitoring',
-        'Works while the phone is locked',
-        'Optional OEM battery protection available',
-      ],
-      notice: blocked
-          ? OnboardingBanner(
-              icon: needsLocation
-                  ? Icons.location_off_rounded
-                  : Icons.battery_alert_rounded,
-              text: needsLocation
-                  ? 'Location access must be set to “Allow all the time”.'
-                  : 'Battery optimisation is still restricting background monitoring.',
-            )
-          : null,
-      primaryAction: Column(
-        children: [
-          if (needsLocation) ...[
-            AppButton(
-              width: double.infinity,
-              text: 'Open Location Settings',
-              color: colors.primary,
-              onPressed: onOpenLocationSettings,
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (needsBattery) ...[
-            AppButton(
-              width: double.infinity,
-              text: 'Allow Background Activity',
-              color: colors.primary,
-              isLoading: isBusy,
-              onPressed: isBusy ? null : onAllowBackground,
-            ),
-            const SizedBox(height: 12),
-          ],
-          AppButton(
-            width: double.infinity,
-            text: 'Start Using App',
-            color: blocked ? colors.card : colors.primary,
-            textStyle: blocked
-                ? TextStyle(
-                    color: colors.textTertiary,
-                    fontWeight: FontWeight.bold,
-                  )
-                : null,
-            onPressed: onStart,
+      palette: palette,
+      step: OnboardingStep.finish,
+      svgAsset: 'assets/onboarding/done.svg',
+      overlays: [
+        Positioned(
+          left: 24,
+          right: 24,
+          top: 318,
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _PermissionChip(
+                label: 'Location',
+                granted: hasAnyLocation,
+                palette: palette,
+              ),
+              _PermissionChip(
+                label: 'All the time',
+                granted: location == LocationPermission.always,
+                palette: palette,
+              ),
+              _PermissionChip(
+                label: 'Alerts',
+                granted: notificationsEnabled,
+                palette: palette,
+              ),
+              _PermissionChip(
+                label: 'Full-screen',
+                granted: fullScreenAllowed,
+                palette: palette,
+              ),
+              _PermissionChip(
+                label: 'Battery',
+                granted: batteryExempt,
+                palette: palette,
+              ),
+            ],
           ),
-        ],
+        ),
+      ],
+      headline: 'All aboard!',
+      description:
+          'Your phone is ready. Create your first reminder and we’ll wake you before your stop.',
+      skipAction: OnboardingSkipButton(
+        label: 'Explore app',
+        palette: palette,
+        onPressed: onStart,
+      ),
+      primaryAction: OnboardingActionButton(
+        label: 'Get started',
+        palette: palette,
+        onPressed: onStart,
+      ),
+    );
+  }
+}
+
+/// A permission status chip. Granted: filled with a tick. Missing: dashed
+/// outline with a dashed circle and a short line, as on the design.
+class _PermissionChip extends StatelessWidget {
+  final String label;
+  final bool granted;
+  final OnboardingPalette palette;
+
+  const _PermissionChip({
+    required this.label,
+    required this.granted,
+    required this.palette,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return OnboardingChip(
+      label: label,
+      outlined: !granted,
+      background: palette.text.withValues(alpha: 0.14),
+      foreground: granted ? palette.text : palette.text.withValues(alpha: 0.8),
+      leading: granted ? _tick() : _missingMark(),
+    );
+  }
+
+  Widget _tick() {
+    return Container(
+      width: 22,
+      height: 22,
+      decoration: const BoxDecoration(
+        color: Color(0xFFBCD8C8),
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(
+        Icons.check_rounded,
+        size: 13,
+        color: Color(0xFF14172E),
+      ),
+    );
+  }
+
+  Widget _missingMark() {
+    // The fixed box gives the painter the full 22 x 22 circle. Without it,
+    // CustomPaint sizes itself to the 8 x 2 line inside and the circle is
+    // drawn as a thin strip.
+    return SizedBox(
+      width: 22,
+      height: 22,
+      child: CustomPaint(
+        painter: DashedBorderPainter(
+          color: palette.text.withValues(alpha: 0.6),
+          strokeWidth: 1.5,
+          isCircle: true,
+        ),
+        child: Center(
+          child: Container(
+            width: 8,
+            height: 2,
+            color: palette.text.withValues(alpha: 0.8),
+          ),
+        ),
       ),
     );
   }

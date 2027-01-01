@@ -19,8 +19,7 @@ enum OnboardingStep {
     OnboardingStep.locationWhileInUse =>
       s.location == LocationPermission.whileInUse ||
           s.location == LocationPermission.always,
-    OnboardingStep.locationAlways =>
-      s.location == LocationPermission.always,
+    OnboardingStep.locationAlways => s.location == LocationPermission.always,
     OnboardingStep.notifications => s.notificationsEnabled,
     OnboardingStep.fullScreen => s.fullScreenAllowed,
     OnboardingStep.backgroundActivity => s.batteryExempt,
@@ -51,8 +50,7 @@ OnboardingStep startStep(OnboardingSnapshot s) {
 /// moves on, and welcome and finish never move on by themselves. A step the
 /// user skipped stays unmet, so it is not pulled back into view.
 bool shouldAdvanceFrom(OnboardingStep current, OnboardingSnapshot s) {
-  if (current == OnboardingStep.welcome ||
-      current == OnboardingStep.finish) {
+  if (current == OnboardingStep.welcome || current == OnboardingStep.finish) {
     return false;
   }
   return current.isMet(s);

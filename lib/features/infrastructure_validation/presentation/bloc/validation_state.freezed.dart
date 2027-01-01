@@ -12,7 +12,8 @@ part of 'validation_state.dart';
 T _$identity<T>(T value) => value;
 
 final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
+  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
+);
 
 /// @nodoc
 mixin _$ValidationState {
@@ -44,26 +45,28 @@ mixin _$ValidationState {
 /// @nodoc
 abstract class $ValidationStateCopyWith<$Res> {
   factory $ValidationStateCopyWith(
-          ValidationState value, $Res Function(ValidationState) then) =
-      _$ValidationStateCopyWithImpl<$Res, ValidationState>;
+    ValidationState value,
+    $Res Function(ValidationState) then,
+  ) = _$ValidationStateCopyWithImpl<$Res, ValidationState>;
   @useResult
-  $Res call(
-      {bool isInitialized,
-      bool isAlarmPlaying,
-      bool isBackgroundServiceRunning,
-      bool isLocationStreamActive,
-      bool isNotificationPermissionGranted,
-      bool isLocationPermissionGranted,
-      bool isBackgroundLocationPermissionGranted,
-      bool isMonitoringEnabled,
-      bool isVibrationEnabled,
-      VibrationPattern selectedVibrationPattern,
-      String? selectedAlarmTone,
-      String? currentCoordinates,
-      String? latestBackgroundTick,
-      String? backgroundReadinessState,
-      String? errorMessage,
-      bool isLoading});
+  $Res call({
+    bool isInitialized,
+    bool isAlarmPlaying,
+    bool isBackgroundServiceRunning,
+    bool isLocationStreamActive,
+    bool isNotificationPermissionGranted,
+    bool isLocationPermissionGranted,
+    bool isBackgroundLocationPermissionGranted,
+    bool isMonitoringEnabled,
+    bool isVibrationEnabled,
+    VibrationPattern selectedVibrationPattern,
+    String? selectedAlarmTone,
+    String? currentCoordinates,
+    String? latestBackgroundTick,
+    String? backgroundReadinessState,
+    String? errorMessage,
+    bool isLoading,
+  });
 }
 
 /// @nodoc
@@ -96,101 +99,107 @@ class _$ValidationStateCopyWithImpl<$Res, $Val extends ValidationState>
     Object? errorMessage = freezed,
     Object? isLoading = null,
   }) {
-    return _then(_value.copyWith(
-      isInitialized: null == isInitialized
-          ? _value.isInitialized
-          : isInitialized // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isAlarmPlaying: null == isAlarmPlaying
-          ? _value.isAlarmPlaying
-          : isAlarmPlaying // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isBackgroundServiceRunning: null == isBackgroundServiceRunning
-          ? _value.isBackgroundServiceRunning
-          : isBackgroundServiceRunning // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLocationStreamActive: null == isLocationStreamActive
-          ? _value.isLocationStreamActive
-          : isLocationStreamActive // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isNotificationPermissionGranted: null == isNotificationPermissionGranted
-          ? _value.isNotificationPermissionGranted
-          : isNotificationPermissionGranted // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLocationPermissionGranted: null == isLocationPermissionGranted
-          ? _value.isLocationPermissionGranted
-          : isLocationPermissionGranted // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isBackgroundLocationPermissionGranted: null ==
-              isBackgroundLocationPermissionGranted
-          ? _value.isBackgroundLocationPermissionGranted
-          : isBackgroundLocationPermissionGranted // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isMonitoringEnabled: null == isMonitoringEnabled
-          ? _value.isMonitoringEnabled
-          : isMonitoringEnabled // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isVibrationEnabled: null == isVibrationEnabled
-          ? _value.isVibrationEnabled
-          : isVibrationEnabled // ignore: cast_nullable_to_non_nullable
-              as bool,
-      selectedVibrationPattern: null == selectedVibrationPattern
-          ? _value.selectedVibrationPattern
-          : selectedVibrationPattern // ignore: cast_nullable_to_non_nullable
-              as VibrationPattern,
-      selectedAlarmTone: freezed == selectedAlarmTone
-          ? _value.selectedAlarmTone
-          : selectedAlarmTone // ignore: cast_nullable_to_non_nullable
-              as String?,
-      currentCoordinates: freezed == currentCoordinates
-          ? _value.currentCoordinates
-          : currentCoordinates // ignore: cast_nullable_to_non_nullable
-              as String?,
-      latestBackgroundTick: freezed == latestBackgroundTick
-          ? _value.latestBackgroundTick
-          : latestBackgroundTick // ignore: cast_nullable_to_non_nullable
-              as String?,
-      backgroundReadinessState: freezed == backgroundReadinessState
-          ? _value.backgroundReadinessState
-          : backgroundReadinessState // ignore: cast_nullable_to_non_nullable
-              as String?,
-      errorMessage: freezed == errorMessage
-          ? _value.errorMessage
-          : errorMessage // ignore: cast_nullable_to_non_nullable
-              as String?,
-      isLoading: null == isLoading
-          ? _value.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ) as $Val);
+    return _then(
+      _value.copyWith(
+            isInitialized: null == isInitialized
+                ? _value.isInitialized
+                : isInitialized // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            isAlarmPlaying: null == isAlarmPlaying
+                ? _value.isAlarmPlaying
+                : isAlarmPlaying // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            isBackgroundServiceRunning: null == isBackgroundServiceRunning
+                ? _value.isBackgroundServiceRunning
+                : isBackgroundServiceRunning // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            isLocationStreamActive: null == isLocationStreamActive
+                ? _value.isLocationStreamActive
+                : isLocationStreamActive // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            isNotificationPermissionGranted:
+                null == isNotificationPermissionGranted
+                ? _value.isNotificationPermissionGranted
+                : isNotificationPermissionGranted // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            isLocationPermissionGranted: null == isLocationPermissionGranted
+                ? _value.isLocationPermissionGranted
+                : isLocationPermissionGranted // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            isBackgroundLocationPermissionGranted:
+                null == isBackgroundLocationPermissionGranted
+                ? _value.isBackgroundLocationPermissionGranted
+                : isBackgroundLocationPermissionGranted // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            isMonitoringEnabled: null == isMonitoringEnabled
+                ? _value.isMonitoringEnabled
+                : isMonitoringEnabled // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            isVibrationEnabled: null == isVibrationEnabled
+                ? _value.isVibrationEnabled
+                : isVibrationEnabled // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            selectedVibrationPattern: null == selectedVibrationPattern
+                ? _value.selectedVibrationPattern
+                : selectedVibrationPattern // ignore: cast_nullable_to_non_nullable
+                      as VibrationPattern,
+            selectedAlarmTone: freezed == selectedAlarmTone
+                ? _value.selectedAlarmTone
+                : selectedAlarmTone // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            currentCoordinates: freezed == currentCoordinates
+                ? _value.currentCoordinates
+                : currentCoordinates // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            latestBackgroundTick: freezed == latestBackgroundTick
+                ? _value.latestBackgroundTick
+                : latestBackgroundTick // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            backgroundReadinessState: freezed == backgroundReadinessState
+                ? _value.backgroundReadinessState
+                : backgroundReadinessState // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            errorMessage: freezed == errorMessage
+                ? _value.errorMessage
+                : errorMessage // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            isLoading: null == isLoading
+                ? _value.isLoading
+                : isLoading // ignore: cast_nullable_to_non_nullable
+                      as bool,
+          )
+          as $Val,
+    );
   }
 }
 
 /// @nodoc
 abstract class _$$ValidationStateImplCopyWith<$Res>
     implements $ValidationStateCopyWith<$Res> {
-  factory _$$ValidationStateImplCopyWith(_$ValidationStateImpl value,
-          $Res Function(_$ValidationStateImpl) then) =
-      __$$ValidationStateImplCopyWithImpl<$Res>;
+  factory _$$ValidationStateImplCopyWith(
+    _$ValidationStateImpl value,
+    $Res Function(_$ValidationStateImpl) then,
+  ) = __$$ValidationStateImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {bool isInitialized,
-      bool isAlarmPlaying,
-      bool isBackgroundServiceRunning,
-      bool isLocationStreamActive,
-      bool isNotificationPermissionGranted,
-      bool isLocationPermissionGranted,
-      bool isBackgroundLocationPermissionGranted,
-      bool isMonitoringEnabled,
-      bool isVibrationEnabled,
-      VibrationPattern selectedVibrationPattern,
-      String? selectedAlarmTone,
-      String? currentCoordinates,
-      String? latestBackgroundTick,
-      String? backgroundReadinessState,
-      String? errorMessage,
-      bool isLoading});
+  $Res call({
+    bool isInitialized,
+    bool isAlarmPlaying,
+    bool isBackgroundServiceRunning,
+    bool isLocationStreamActive,
+    bool isNotificationPermissionGranted,
+    bool isLocationPermissionGranted,
+    bool isBackgroundLocationPermissionGranted,
+    bool isMonitoringEnabled,
+    bool isVibrationEnabled,
+    VibrationPattern selectedVibrationPattern,
+    String? selectedAlarmTone,
+    String? currentCoordinates,
+    String? latestBackgroundTick,
+    String? backgroundReadinessState,
+    String? errorMessage,
+    bool isLoading,
+  });
 }
 
 /// @nodoc
@@ -198,8 +207,9 @@ class __$$ValidationStateImplCopyWithImpl<$Res>
     extends _$ValidationStateCopyWithImpl<$Res, _$ValidationStateImpl>
     implements _$$ValidationStateImplCopyWith<$Res> {
   __$$ValidationStateImplCopyWithImpl(
-      _$ValidationStateImpl _value, $Res Function(_$ValidationStateImpl) _then)
-      : super(_value, _then);
+    _$ValidationStateImpl _value,
+    $Res Function(_$ValidationStateImpl) _then,
+  ) : super(_value, _then);
 
   @pragma('vm:prefer-inline')
   @override
@@ -221,96 +231,99 @@ class __$$ValidationStateImplCopyWithImpl<$Res>
     Object? errorMessage = freezed,
     Object? isLoading = null,
   }) {
-    return _then(_$ValidationStateImpl(
-      isInitialized: null == isInitialized
-          ? _value.isInitialized
-          : isInitialized // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isAlarmPlaying: null == isAlarmPlaying
-          ? _value.isAlarmPlaying
-          : isAlarmPlaying // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isBackgroundServiceRunning: null == isBackgroundServiceRunning
-          ? _value.isBackgroundServiceRunning
-          : isBackgroundServiceRunning // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLocationStreamActive: null == isLocationStreamActive
-          ? _value.isLocationStreamActive
-          : isLocationStreamActive // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isNotificationPermissionGranted: null == isNotificationPermissionGranted
-          ? _value.isNotificationPermissionGranted
-          : isNotificationPermissionGranted // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLocationPermissionGranted: null == isLocationPermissionGranted
-          ? _value.isLocationPermissionGranted
-          : isLocationPermissionGranted // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isBackgroundLocationPermissionGranted: null ==
-              isBackgroundLocationPermissionGranted
-          ? _value.isBackgroundLocationPermissionGranted
-          : isBackgroundLocationPermissionGranted // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isMonitoringEnabled: null == isMonitoringEnabled
-          ? _value.isMonitoringEnabled
-          : isMonitoringEnabled // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isVibrationEnabled: null == isVibrationEnabled
-          ? _value.isVibrationEnabled
-          : isVibrationEnabled // ignore: cast_nullable_to_non_nullable
-              as bool,
-      selectedVibrationPattern: null == selectedVibrationPattern
-          ? _value.selectedVibrationPattern
-          : selectedVibrationPattern // ignore: cast_nullable_to_non_nullable
-              as VibrationPattern,
-      selectedAlarmTone: freezed == selectedAlarmTone
-          ? _value.selectedAlarmTone
-          : selectedAlarmTone // ignore: cast_nullable_to_non_nullable
-              as String?,
-      currentCoordinates: freezed == currentCoordinates
-          ? _value.currentCoordinates
-          : currentCoordinates // ignore: cast_nullable_to_non_nullable
-              as String?,
-      latestBackgroundTick: freezed == latestBackgroundTick
-          ? _value.latestBackgroundTick
-          : latestBackgroundTick // ignore: cast_nullable_to_non_nullable
-              as String?,
-      backgroundReadinessState: freezed == backgroundReadinessState
-          ? _value.backgroundReadinessState
-          : backgroundReadinessState // ignore: cast_nullable_to_non_nullable
-              as String?,
-      errorMessage: freezed == errorMessage
-          ? _value.errorMessage
-          : errorMessage // ignore: cast_nullable_to_non_nullable
-              as String?,
-      isLoading: null == isLoading
-          ? _value.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ));
+    return _then(
+      _$ValidationStateImpl(
+        isInitialized: null == isInitialized
+            ? _value.isInitialized
+            : isInitialized // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        isAlarmPlaying: null == isAlarmPlaying
+            ? _value.isAlarmPlaying
+            : isAlarmPlaying // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        isBackgroundServiceRunning: null == isBackgroundServiceRunning
+            ? _value.isBackgroundServiceRunning
+            : isBackgroundServiceRunning // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        isLocationStreamActive: null == isLocationStreamActive
+            ? _value.isLocationStreamActive
+            : isLocationStreamActive // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        isNotificationPermissionGranted: null == isNotificationPermissionGranted
+            ? _value.isNotificationPermissionGranted
+            : isNotificationPermissionGranted // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        isLocationPermissionGranted: null == isLocationPermissionGranted
+            ? _value.isLocationPermissionGranted
+            : isLocationPermissionGranted // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        isBackgroundLocationPermissionGranted:
+            null == isBackgroundLocationPermissionGranted
+            ? _value.isBackgroundLocationPermissionGranted
+            : isBackgroundLocationPermissionGranted // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        isMonitoringEnabled: null == isMonitoringEnabled
+            ? _value.isMonitoringEnabled
+            : isMonitoringEnabled // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        isVibrationEnabled: null == isVibrationEnabled
+            ? _value.isVibrationEnabled
+            : isVibrationEnabled // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        selectedVibrationPattern: null == selectedVibrationPattern
+            ? _value.selectedVibrationPattern
+            : selectedVibrationPattern // ignore: cast_nullable_to_non_nullable
+                  as VibrationPattern,
+        selectedAlarmTone: freezed == selectedAlarmTone
+            ? _value.selectedAlarmTone
+            : selectedAlarmTone // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        currentCoordinates: freezed == currentCoordinates
+            ? _value.currentCoordinates
+            : currentCoordinates // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        latestBackgroundTick: freezed == latestBackgroundTick
+            ? _value.latestBackgroundTick
+            : latestBackgroundTick // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        backgroundReadinessState: freezed == backgroundReadinessState
+            ? _value.backgroundReadinessState
+            : backgroundReadinessState // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        errorMessage: freezed == errorMessage
+            ? _value.errorMessage
+            : errorMessage // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        isLoading: null == isLoading
+            ? _value.isLoading
+            : isLoading // ignore: cast_nullable_to_non_nullable
+                  as bool,
+      ),
+    );
   }
 }
 
 /// @nodoc
 
 class _$ValidationStateImpl implements _ValidationState {
-  const _$ValidationStateImpl(
-      {this.isInitialized = false,
-      this.isAlarmPlaying = false,
-      this.isBackgroundServiceRunning = false,
-      this.isLocationStreamActive = false,
-      this.isNotificationPermissionGranted = false,
-      this.isLocationPermissionGranted = false,
-      this.isBackgroundLocationPermissionGranted = false,
-      this.isMonitoringEnabled = true,
-      this.isVibrationEnabled = true,
-      this.selectedVibrationPattern = VibrationPattern.defaultPattern,
-      this.selectedAlarmTone,
-      this.currentCoordinates,
-      this.latestBackgroundTick,
-      this.backgroundReadinessState,
-      this.errorMessage,
-      this.isLoading = false});
+  const _$ValidationStateImpl({
+    this.isInitialized = false,
+    this.isAlarmPlaying = false,
+    this.isBackgroundServiceRunning = false,
+    this.isLocationStreamActive = false,
+    this.isNotificationPermissionGranted = false,
+    this.isLocationPermissionGranted = false,
+    this.isBackgroundLocationPermissionGranted = false,
+    this.isMonitoringEnabled = true,
+    this.isVibrationEnabled = true,
+    this.selectedVibrationPattern = VibrationPattern.defaultPattern,
+    this.selectedAlarmTone,
+    this.currentCoordinates,
+    this.latestBackgroundTick,
+    this.backgroundReadinessState,
+    this.errorMessage,
+    this.isLoading = false,
+  });
 
   @override
   @JsonKey()
@@ -370,27 +383,40 @@ class _$ValidationStateImpl implements _ValidationState {
                 other.isInitialized == isInitialized) &&
             (identical(other.isAlarmPlaying, isAlarmPlaying) ||
                 other.isAlarmPlaying == isAlarmPlaying) &&
-            (identical(other.isBackgroundServiceRunning, isBackgroundServiceRunning) ||
+            (identical(
+                  other.isBackgroundServiceRunning,
+                  isBackgroundServiceRunning,
+                ) ||
                 other.isBackgroundServiceRunning ==
                     isBackgroundServiceRunning) &&
             (identical(other.isLocationStreamActive, isLocationStreamActive) ||
                 other.isLocationStreamActive == isLocationStreamActive) &&
-            (identical(other.isNotificationPermissionGranted,
-                    isNotificationPermissionGranted) ||
+            (identical(
+                  other.isNotificationPermissionGranted,
+                  isNotificationPermissionGranted,
+                ) ||
                 other.isNotificationPermissionGranted ==
                     isNotificationPermissionGranted) &&
-            (identical(other.isLocationPermissionGranted, isLocationPermissionGranted) ||
+            (identical(
+                  other.isLocationPermissionGranted,
+                  isLocationPermissionGranted,
+                ) ||
                 other.isLocationPermissionGranted ==
                     isLocationPermissionGranted) &&
-            (identical(other.isBackgroundLocationPermissionGranted,
-                    isBackgroundLocationPermissionGranted) ||
+            (identical(
+                  other.isBackgroundLocationPermissionGranted,
+                  isBackgroundLocationPermissionGranted,
+                ) ||
                 other.isBackgroundLocationPermissionGranted ==
                     isBackgroundLocationPermissionGranted) &&
             (identical(other.isMonitoringEnabled, isMonitoringEnabled) ||
                 other.isMonitoringEnabled == isMonitoringEnabled) &&
             (identical(other.isVibrationEnabled, isVibrationEnabled) ||
                 other.isVibrationEnabled == isVibrationEnabled) &&
-            (identical(other.selectedVibrationPattern, selectedVibrationPattern) ||
+            (identical(
+                  other.selectedVibrationPattern,
+                  selectedVibrationPattern,
+                ) ||
                 other.selectedVibrationPattern == selectedVibrationPattern) &&
             (identical(other.selectedAlarmTone, selectedAlarmTone) ||
                 other.selectedAlarmTone == selectedAlarmTone) &&
@@ -398,59 +424,67 @@ class _$ValidationStateImpl implements _ValidationState {
                 other.currentCoordinates == currentCoordinates) &&
             (identical(other.latestBackgroundTick, latestBackgroundTick) ||
                 other.latestBackgroundTick == latestBackgroundTick) &&
-            (identical(other.backgroundReadinessState, backgroundReadinessState) ||
+            (identical(
+                  other.backgroundReadinessState,
+                  backgroundReadinessState,
+                ) ||
                 other.backgroundReadinessState == backgroundReadinessState) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
-            (identical(other.isLoading, isLoading) || other.isLoading == isLoading));
+            (identical(other.isLoading, isLoading) ||
+                other.isLoading == isLoading));
   }
 
   @override
   int get hashCode => Object.hash(
-      runtimeType,
-      isInitialized,
-      isAlarmPlaying,
-      isBackgroundServiceRunning,
-      isLocationStreamActive,
-      isNotificationPermissionGranted,
-      isLocationPermissionGranted,
-      isBackgroundLocationPermissionGranted,
-      isMonitoringEnabled,
-      isVibrationEnabled,
-      selectedVibrationPattern,
-      selectedAlarmTone,
-      currentCoordinates,
-      latestBackgroundTick,
-      backgroundReadinessState,
-      errorMessage,
-      isLoading);
+    runtimeType,
+    isInitialized,
+    isAlarmPlaying,
+    isBackgroundServiceRunning,
+    isLocationStreamActive,
+    isNotificationPermissionGranted,
+    isLocationPermissionGranted,
+    isBackgroundLocationPermissionGranted,
+    isMonitoringEnabled,
+    isVibrationEnabled,
+    selectedVibrationPattern,
+    selectedAlarmTone,
+    currentCoordinates,
+    latestBackgroundTick,
+    backgroundReadinessState,
+    errorMessage,
+    isLoading,
+  );
 
   @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ValidationStateImplCopyWith<_$ValidationStateImpl> get copyWith =>
       __$$ValidationStateImplCopyWithImpl<_$ValidationStateImpl>(
-          this, _$identity);
+        this,
+        _$identity,
+      );
 }
 
 abstract class _ValidationState implements ValidationState {
-  const factory _ValidationState(
-      {final bool isInitialized,
-      final bool isAlarmPlaying,
-      final bool isBackgroundServiceRunning,
-      final bool isLocationStreamActive,
-      final bool isNotificationPermissionGranted,
-      final bool isLocationPermissionGranted,
-      final bool isBackgroundLocationPermissionGranted,
-      final bool isMonitoringEnabled,
-      final bool isVibrationEnabled,
-      final VibrationPattern selectedVibrationPattern,
-      final String? selectedAlarmTone,
-      final String? currentCoordinates,
-      final String? latestBackgroundTick,
-      final String? backgroundReadinessState,
-      final String? errorMessage,
-      final bool isLoading}) = _$ValidationStateImpl;
+  const factory _ValidationState({
+    final bool isInitialized,
+    final bool isAlarmPlaying,
+    final bool isBackgroundServiceRunning,
+    final bool isLocationStreamActive,
+    final bool isNotificationPermissionGranted,
+    final bool isLocationPermissionGranted,
+    final bool isBackgroundLocationPermissionGranted,
+    final bool isMonitoringEnabled,
+    final bool isVibrationEnabled,
+    final VibrationPattern selectedVibrationPattern,
+    final String? selectedAlarmTone,
+    final String? currentCoordinates,
+    final String? latestBackgroundTick,
+    final String? backgroundReadinessState,
+    final String? errorMessage,
+    final bool isLoading,
+  }) = _$ValidationStateImpl;
 
   @override
   bool get isInitialized;

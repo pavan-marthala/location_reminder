@@ -285,6 +285,6 @@ void main() {
 
     // The mocked permissions are all granted, so onboarding auto-advances to
     // its finish step instead of the welcome step.
-    expect(find.text('You’re Ready To Go'), findsOneWidget);
+    expect(find.text('All aboard!'), findsOneWidget);
   });
 }

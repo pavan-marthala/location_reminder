@@ -1,144 +1,156 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:reminders/core/theme/app_theme.dart';
 
-import 'onboarding_perk.dart';
+import '../onboarding_step.dart';
+import 'onboarding_palette.dart';
+import 'onboarding_progress.dart';
 
-/// Shared layout for every onboarding step.
-///
-/// Full-height hero image at the back, a fade to the background colour, and a
-/// bottom panel with fixed slots in this order: headline, description, perks,
-/// notice, primary action, secondary action. Each slot is its own widget, so
-/// a step never has to position things itself and nothing overlaps. If the
-/// panel is taller than its limit it scrolls rather than covering the hero.
+/// Shared layout for every onboarding screen, matching the approved designs:
+/// a solid background, a progress bar with an optional skip pill at the top,
+/// an illustration canvas (390 x 496 design units, scaled to fit), then the
+/// headline, description, optional notice and the primary action at the
+/// bottom. Text and the illustration scale with the screen width.
 class OnboardingTemplate extends StatelessWidget {
-  final String imagePath;
+  /// Design size of the illustration canvas. Overlays are positioned in these
+  /// units.
+  static const canvasWidth = 390.0;
+  static const canvasHeight = 496.0;
+
+  final OnboardingPalette palette;
+  final OnboardingStep step;
+  final String svgAsset;
+  final List<Widget> overlays;
   final String headline;
   final String description;
-  final List<String> perks;
   final Widget? notice;
   final Widget primaryAction;
-  final Widget? secondaryAction;
+  final Widget? skipAction;
 
   const OnboardingTemplate({
     super.key,
-    required this.imagePath,
+    required this.palette,
+    required this.step,
+    required this.svgAsset,
+    this.overlays = const [],
     required this.headline,
     required this.description,
-    this.perks = const [],
     this.notice,
     required this.primaryAction,
-    this.secondaryAction,
+    this.skipAction,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final typography = context.appTypography;
-    final size = MediaQuery.sizeOf(context);
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: size.height,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.0, end: 1.0),
-            duration: const Duration(milliseconds: 600),
-            builder: (context, opacity, child) =>
-                Opacity(opacity: opacity, child: child),
-            child: Image.asset(
-              imagePath,
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.transparent,
-                  colors.background.withValues(alpha: 0.15),
-                  colors.background,
-                ],
-                stops: const [0.0, 0.40, 1.0],
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.0, end: 1.0),
-            duration: const Duration(milliseconds: 700),
-            curve: Curves.easeOutCubic,
-            builder: (context, t, child) => Opacity(
-              opacity: t,
-              child: Transform.translate(
-                offset: Offset(0, 30 * (1 - t)),
-                child: child,
-              ),
-            ),
-            child: SafeArea(
-              top: false,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: size.height * 0.66),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        headline,
-                        textAlign: TextAlign.center,
-                        style: typography.headlineLarge.copyWith(
-                          fontWeight: FontWeight.w900,
-                          height: 1.25,
-                          color: colors.textPrimary,
-                          fontSize: 28,
-                        ),
+    return ColoredBox(
+      color: palette.background,
+      child: DefaultTextStyle(
+        style: TextStyle(fontFamily: 'Manrope', color: palette.text),
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final scale = (constraints.maxWidth / canvasWidth).clamp(
+                0.85,
+                1.12,
+              );
+              return Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 26, 24, 0),
+                    child: SizedBox(
+                      height: 36,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            // Shrinks on narrow screens when a wide skip pill
+                            // (such as "Explore app") sits beside it.
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: OnboardingProgress(
+                                current: step.index,
+                                total: OnboardingStep.values.length,
+                                palette: palette,
+                              ),
+                            ),
+                          ),
+                          if (skipAction != null) ...[
+                            const SizedBox(width: 12),
+                            skipAction!,
+                          ],
+                        ],
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        description,
-                        textAlign: TextAlign.center,
-                        style: typography.bodyMedium.copyWith(
-                          color: colors.textSecondary,
-                          height: 1.5,
-                          fontSize: 15,
-                        ),
-                      ),
-                      if (perks.isNotEmpty) ...[
-                        const SizedBox(height: 20),
-                        for (final perk in perks) OnboardingPerk(text: perk),
-                      ],
-                      if (notice != null) ...[
-                        const SizedBox(height: 16),
-                        notice!,
-                      ],
-                      const SizedBox(height: 28),
-                      primaryAction,
-                      if (secondaryAction != null) ...[
-                        const SizedBox(height: 8),
-                        secondaryAction!,
-                      ],
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ),
+                  Expanded(
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: SizedBox(
+                          width: canvasWidth,
+                          height: canvasHeight,
+                          child: Stack(
+                            children: [
+                              SvgPicture.asset(
+                                svgAsset,
+                                width: canvasWidth,
+                                height: canvasHeight,
+                              ),
+                              ...overlays,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  ConstrainedBox(
+                    // Caps the text and button block on very short phones;
+                    // it scrolls there, so the artwork shrinks instead.
+                    constraints: BoxConstraints(
+                      maxHeight: constraints.maxHeight * 0.55,
+                    ),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 30),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            headline,
+                            style: TextStyle(
+                              fontFamily: 'Bricolage Grotesque',
+                              color: palette.text,
+                              fontSize: 36 * scale,
+                              height: 1.05,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -1,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            description,
+                            style: TextStyle(
+                              color: palette.body,
+                              fontSize: 16 * scale,
+                              height: 1.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          if (notice != null) ...[
+                            const SizedBox(height: 16),
+                            notice!,
+                          ],
+                          const SizedBox(height: 24),
+                          primaryAction,
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
-      ],
+      ),
     );
   }
 }

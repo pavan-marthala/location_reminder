@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:reminders/core/theme/app_theme.dart';
-import 'package:reminders/core/utils/app_button.dart';
 
-import '../widgets/onboarding_banner.dart';
+import '../onboarding_step.dart';
+import '../widgets/onboarding_action_button.dart';
+import '../widgets/onboarding_palette.dart';
+import '../widgets/onboarding_skip_button.dart';
 import '../widgets/onboarding_template.dart';
 
 /// Step 4: full-screen notification access (Android). Opens the system
@@ -19,33 +20,64 @@ class FullScreenStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final typography = context.appTypography;
-
+    final palette = OnboardingPalettes.fullScreen;
     return OnboardingTemplate(
-      imagePath: 'assets/illustration_notification.png',
-      headline: 'Full-Screen Alarms',
-      description:
-          'Alarms take over the lock screen so you never miss them. Allow full-screen notifications next — Android keeps this in special app access.',
-      notice: const OnboardingBanner(
-        icon: Icons.fullscreen_rounded,
-        text:
-            'Full-screen alarm display is not allowed yet. Without it, alarms only show as small notifications.',
-      ),
-      primaryAction: AppButton(
-        text: 'Allow Full-Screen Notifications',
-        color: colors.primary,
-        onPressed: onAllow,
-      ),
-      secondaryAction: TextButton(
-        onPressed: onSkip,
-        child: Text(
-          'Skip For Now',
-          style: typography.button.copyWith(
-            color: colors.textTertiary,
-            fontWeight: FontWeight.bold,
+      palette: palette,
+      step: OnboardingStep.fullScreen,
+      svgAsset: 'assets/onboarding/fullscreen.svg',
+      overlays: [
+        // The "slide to stop" control from the design, drawn as a preview.
+        Positioned(
+          left: 118,
+          top: 432,
+          width: 154,
+          height: 48,
+          child: Container(
+            padding: const EdgeInsets.only(left: 6, right: 16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF14172E),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFDDA463),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 18,
+                    color: Color(0xFF14172E),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text(
+                    'Slide to stop',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Color(0xFFF3EBDD),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
+      ],
+      headline: 'Full-screen\nalarms',
+      description:
+          'Let alarms take over the lock screen so you can’t sleep through. Without it, you get a small pop-up.',
+      skipAction: OnboardingSkipButton(palette: palette, onPressed: onSkip),
+      primaryAction: OnboardingActionButton(
+        label: 'Allow full-screen alarms',
+        palette: palette,
+        onPressed: onAllow,
       ),
     );
   }
