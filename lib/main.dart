@@ -12,14 +12,13 @@ import 'package:reminders/features/reminders/presentation/pages/create_reminder_
 import 'package:reminders/features/reminders/presentation/pages/location_picker_page.dart';
 import 'package:reminders/features/reminders/domain/entities/reminder_entity.dart';
 import 'package:reminders/features/settings/presentation/pages/settings_page.dart';
+import 'package:reminders/features/settings/presentation/pages/about_page.dart';
 import 'package:reminders/core/services/notification_service.dart';
 import 'package:reminders/core/services/mapbox_service.dart';
 import 'package:reminders/core/services/background_service.dart';
 import 'package:reminders/core/services/app_routing_notifier.dart';
 import 'package:reminders/core/services/monitoring_coordinator.dart';
 import 'package:reminders/features/reminders/presentation/pages/alarm_page.dart';
-import 'package:reminders/features/settings/presentation/pages/developer_tools_page.dart';
-import 'package:reminders/features/settings/presentation/pages/background_protection_page.dart';
 import 'package:reminders/core/database/app_database.dart';
 import 'core/di/injection.dart';
 
@@ -292,6 +291,10 @@ List<RouteBase> routes() {
       builder: (context, state) => const SettingsPage(),
     ),
     GoRoute(
+      path: AppRoutes.about,
+      builder: (context, state) => const AboutPage(),
+    ),
+    GoRoute(
       path: AppRoutes.locationPicker,
       builder: (context, state) {
         final params = state.extra as Map<String, dynamic>? ?? {};
@@ -318,14 +321,6 @@ List<RouteBase> routes() {
           reminderTitle: extra['title'] as String? ?? 'Reminder',
         );
       },
-    ),
-    GoRoute(
-      path: AppRoutes.developerTools,
-      builder: (context, state) => const DeveloperToolsPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.backgroundProtection,
-      builder: (context, state) => const BackgroundProtectionPage(),
     ),
   ];
 }

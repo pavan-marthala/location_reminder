@@ -1,16 +1,26 @@
 import 'dart:async';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/foundation.dart';
+
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reminders/core/di/injection.dart';
-import 'package:reminders/core/theme/app_theme.dart';
 import 'package:reminders/core/services/alarm_service.dart';
-import 'package:reminders/core/services/background_protection_service.dart';
 import 'package:reminders/core/services/alarm_scheduler_service.dart';
+import 'package:reminders/core/services/background_protection_service.dart';
 import 'package:reminders/core/services/monitoring_coordinator.dart';
+import 'package:reminders/core/theme/app_theme.dart';
+import 'package:reminders/core/widgets/app_motion.dart';
+import 'package:reminders/core/widgets/app_radial_background.dart';
+import 'package:reminders/core/widgets/app_svg_icon.dart';
 import 'package:reminders/features/reminders/domain/entities/reminder_entity.dart';
 import 'package:reminders/features/reminders/domain/repositories/reminder_repository.dart';
+import 'package:reminders/features/reminders/presentation/widgets/alarm_snooze_sheet.dart';
 
+/// The alarm screen shown when a reminder's location is reached.
+///
+/// Laid out and animated from the alarm design: a radial gradient, a ringing
+/// pin with ripples, the clock, and the reminder card. Dismiss and snooze
+/// behaviour is unchanged from before the redesign.
 class AlarmPage extends StatefulWidget {
   final int reminderId;
   final String reminderTitle;
@@ -25,43 +35,20 @@ class AlarmPage extends StatefulWidget {
   State<AlarmPage> createState() => _AlarmPageState();
 }
 
-class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
+class _AlarmPageState extends State<AlarmPage> {
   ReminderEntity? _reminder;
-  bool _isLoading = true;
+  DateTime _now = DateTime.now();
   Timer? _clockTimer;
-  String _timeString = '';
   StreamSubscription<ReminderEntity?>? _reminderWatcher;
   bool _isClosing = false;
 
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 1),
-    )..repeat(reverse: true);
-
-    _timeString = _formatCurrentTime();
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted) {
-        setState(() {
-          _timeString = _formatCurrentTime();
-        });
-      }
+      if (mounted) setState(() => _now = DateTime.now());
     });
-
     _loadReminder();
-  }
-
-  String _formatCurrentTime() {
-    final now = DateTime.now();
-    // 12-hour clock with AM/PM, e.g. "2:37 PM" and "12:05 AM".
-    final hour12 = now.hour % 12 == 0 ? 12 : now.hour % 12;
-    final hour = hour12.toString();
-    final min = now.minute.toString().padLeft(2, '0');
-    final period = now.hour < 12 ? 'AM' : 'PM';
-    return '$hour:$min $period';
   }
 
   Future<void> _loadReminder() async {
@@ -90,7 +77,6 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
       if (mounted) {
         setState(() {
           _reminder = reminder;
-          _isLoading = false;
         });
 
         // Start watching for external state changes (e.g. notification actions)
@@ -107,15 +93,10 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
         }
       }
     } catch (_) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-        // Fallback to default alarm tone on error
-        try {
-          await getIt<AlarmService>().playAlarm(null, widget.reminderId);
-        } catch (_) {}
-      }
+      // Fallback to default alarm tone on error
+      try {
+        await getIt<AlarmService>().playAlarm(null, widget.reminderId);
+      } catch (_) {}
     }
   }
 
@@ -170,7 +151,6 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
   void dispose() {
     _reminderWatcher?.cancel();
     _clockTimer?.cancel();
-    _animationController.dispose();
     // Back-gesture/system pop bypasses _onDismiss/_onSnooze/_autoClose; never
     // leave the looping player running with no screen to stop it from.
     unawaited(
@@ -219,6 +199,13 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
     }
   }
 
+  /// Opens the snooze sheet and snoozes for the length the user picks.
+  Future<void> _openSnooze() async {
+    final duration = await showAlarmSnoozeSheet(context);
+    if (duration == null || !mounted) return;
+    await _onSnooze(duration);
+  }
+
   Future<void> _onSnooze(Duration duration) async {
     debugPrint('[SNOOZE] User selected snooze for ${widget.reminderId} ($duration)');
     if (_isClosing) return;
@@ -259,277 +246,407 @@ class _AlarmPageState extends State<AlarmPage> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final typography = context.appTypography;
+    final reminder = _reminder;
+    final title = reminder?.title ?? widget.reminderTitle;
+    final locationName = reminder?.locationName;
+    final locationAddress = reminder?.locationAddress;
+    final hasLocation = locationName != null || locationAddress != null;
+
+    // The design's screen is always dark, so its text is white and its ink on
+    // the honey accent is black, whatever the app theme.
+    final white = colors.white;
+    final ink = colors.black;
+    final hour12 = _now.hour % 12 == 0 ? 12 : _now.hour % 12;
+    final minute = _now.minute.toString().padLeft(2, '0');
+    final period = _now.hour < 12 ? 'AM' : 'PM';
+    final clockStyle = typography.displayLarge.copyWith(
+      fontSize: 72,
+      height: 76 / 72,
+      letterSpacing: -2.88,
+      fontWeight: FontWeight.w700,
+      color: white,
+    );
 
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: context.isDark
-                ? [const Color(0xFF0F172A), const Color(0xFF1E293B)]
-                : [const Color(0xFFF8FAFC), const Color(0xFFE2E8F0)],
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Spacer(),
-                // Digital Clock Display
-                Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: context.isDark
-                          ? Colors.white.withValues(alpha: 0.05)
-                          : Colors.black.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      _timeString,
-                      style: typography.displayMedium.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 2.0,
-                        color: colors.textPrimary,
-                        fontSize: 48,
-                      ),
-                    ),
-                  ),
+      body: AppRadialBackground(
+        center: const Alignment(0, -0.4),
+        child: Stack(
+          children: [
+            // Faint rings behind the clock, the design's SVG group.
+            Positioned.fill(
+              child: RevealIn(
+                delay: const Duration(milliseconds: 50),
+                child: IgnorePointer(
+                  child: CustomPaint(painter: _RingsPainter(color: white, centreY: 302)),
                 ),
-                const SizedBox(height: 32),
-                // Pulsing Travel Icon
-                Center(
-                  child: ScaleTransition(
-                    scale: Tween<double>(begin: 0.95, end: 1.05).animate(
-                      CurvedAnimation(
-                        parent: _animationController,
-                        curve: Curves.easeInOut,
-                      ),
-                    ),
-                    child: Container(
-                      width: 100,
-                      height: 100,
-                      decoration: BoxDecoration(
-                        color: colors.primary.withValues(alpha: 0.1),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: colors.primary.withValues(alpha: 0.4),
-                          width: 2,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: colors.primary.withValues(alpha: 0.15),
-                            blurRadius: 24,
-                            spreadRadius: 4,
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.near_me_rounded,
-                        size: 44,
-                        color: colors.primary,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                // Header Label
-                Text(
-                  'Destination Reached'.toUpperCase(),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 92,
+              child: RevealIn(
+                delay: const Duration(milliseconds: 120),
+                child: Text(
+                  DateFormat('EEEE, d MMMM').format(_now),
                   textAlign: TextAlign.center,
-                  style: typography.labelLarge.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 3.0,
-                    fontSize: 13,
+                  style: typography.headlineSmall.copyWith(
+                    fontSize: 17,
+                    height: 22 / 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.34,
+                    color: white.withValues(alpha: 0.72),
                   ),
                 ),
-                const SizedBox(height: 12),
-                // Location Details Card
-                Card(
-                  elevation: 0,
-                  color: context.isDark
-                      ? Colors.white.withValues(alpha: 0.03)
-                      : Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    side: BorderSide(color: colors.border.withValues(alpha: 0.5)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Column(
-                      children: [
-                        Text(
-                          _reminder?.title ?? widget.reminderTitle,
-                          textAlign: TextAlign.center,
-                          style: typography.headlineMedium.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colors.textPrimary,
-                          ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 116,
+              child: RevealIn(
+                delay: const Duration(milliseconds: 190),
+                child: Text.rich(
+                  TextSpan(
+                    style: clockStyle,
+                    children: [
+                      TextSpan(text: '$hour12'),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.baseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: _BlinkingColon(style: clockStyle),
+                      ),
+                      TextSpan(text: minute),
+                      const WidgetSpan(child: SizedBox(width: 6)),
+                      TextSpan(
+                        text: period,
+                        style: clockStyle.copyWith(
+                          fontSize: 26,
+                          letterSpacing: 0,
+                          color: colors.secondary,
                         ),
-                        if (_reminder?.locationName != null || _reminder?.locationAddress != null) ...[
-                          const SizedBox(height: 16),
-                          const Divider(height: 1),
-                          const SizedBox(height: 16),
-                          if (_reminder?.locationName != null) ...[
-                            Text(
-                              _reminder!.locationName!,
-                              textAlign: TextAlign.center,
-                              style: typography.bodyLarge.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: colors.textPrimary,
-                              ),
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+            // Ripples expand from the pin, staggered by 0.8s.
+            for (final delay in [0, 800, 1600])
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 222,
+                height: 160,
+                child: Center(
+                  child: RippleRing(
+                    size: 160,
+                    color: colors.secondary.withValues(alpha: 0.9),
+                    borderWidth: 2,
+                    period: const Duration(milliseconds: 2400),
+                    delay: Duration(milliseconds: delay),
+                  ),
+                ),
+              ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 262,
+              height: 80,
+              child: Center(
+                child: SizedBox(
+                  width: 80,
+                  height: 80,
+                  child: PopIn(
+                    child: HeartbeatScale(
+                      delay: const Duration(milliseconds: 800),
+                      child: _ArrivedPin(color: colors.secondary, ink: ink),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 384,
+              child: AnimatedIn(
+                delay: const Duration(milliseconds: 300),
+                duration: const Duration(milliseconds: 1200),
+                builder: (context, t) => Opacity(
+                  opacity: t.clamp(0.0, 1.0),
+                  child: Text(
+                    'YOU HAVE ARRIVED',
+                    textAlign: TextAlign.center,
+                    style: typography.bodySmall.copyWith(
+                      fontSize: 12.5,
+                      height: 16 / 12.5,
+                      fontWeight: FontWeight.w800,
+                      // Tracking eases from 0.5em to 0.2em as it fades in.
+                      letterSpacing: 6.25 + (2.5 - 6.25) * t,
+                      color: colors.secondary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 24,
+              right: 24,
+              top: 420,
+              child: RevealIn(
+                delay: const Duration(milliseconds: 610),
+                duration: const Duration(milliseconds: 600),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
+                  decoration: BoxDecoration(
+                    color: white.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: white.withValues(alpha: 0.18)),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: typography.displaySmall.copyWith(
+                          fontSize: 34,
+                          height: 38 / 34,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.68,
+                          color: white,
+                        ),
+                      ),
+                      if (hasLocation) ...[
+                        Container(
+                          margin: const EdgeInsets.only(top: 18),
+                          height: 1,
+                          color: white.withValues(alpha: 0.18),
+                        ),
+                        if (locationName != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                AppSvgIcon(
+                                  body: AppIconPaths.mapPin,
+                                  color: colors.secondary,
+                                  size: 18,
+                                  stroke: 2.2,
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    locationName,
+                                    textAlign: TextAlign.center,
+                                    style: typography.bodyLarge.copyWith(
+                                      fontSize: 17,
+                                      height: 22 / 17,
+                                      fontWeight: FontWeight.w800,
+                                      color: white,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 4),
-                          ],
-                          if (_reminder?.locationAddress != null)
-                            Text(
-                              _reminder!.locationAddress!,
+                          ),
+                        if (locationAddress != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              locationAddress,
                               textAlign: TextAlign.center,
                               style: typography.bodyMedium.copyWith(
-                                color: colors.textSecondary,
+                                fontSize: 14.5,
+                                height: 21 / 14.5,
+                                fontWeight: FontWeight.w500,
+                                color: white.withValues(alpha: 0.74),
                               ),
-                            ),
-                        ],
-                        if (_reminder?.description != null && _reminder!.description!.isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            _reminder!.description!,
-                            textAlign: TextAlign.center,
-                            style: typography.bodySmall.copyWith(
-                              color: colors.textTertiary,
-                              fontStyle: FontStyle.italic,
                             ),
                           ),
-                        ],
                       ],
-                    ),
+                    ],
                   ),
                 ),
-                const Spacer(),
-                // Actions Area
-                if (_isLoading)
-                  Center(
-                    child: CircularProgressIndicator(color: colors.primary),
-                  )
-                else ...[
-                  // Dismiss Button
-                  ElevatedButton(
-                    onPressed: _onDismiss,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colors.primary,
-                      foregroundColor: colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: Text(
-                      'ARRIVED & DISMISS',
-                      style: typography.bodyLarge.copyWith(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.2,
-                        color: colors.white,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  // Snooze Dropdown/Menu Button
-                  OutlinedButton(
-                    onPressed: () {
-                      showModalBottomSheet(
-                        context: context,
-                        backgroundColor: colors.card,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+            ),
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 40,
+              child: RevealIn(
+                delay: const Duration(milliseconds: 680),
+                duration: const Duration(milliseconds: 600),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PressScale(
+                      scale: 0.95,
+                      onTap: () => unawaited(_onDismiss()),
+                      child: PulseShadow(
+                        color: colors.secondary,
+                        radius: 32,
+                        minSpread: 0,
+                        maxSpread: 14,
+                        minAlpha: 0.55,
+                        maxAlpha: 0,
+                        period: const Duration(milliseconds: 1900),
+                        child: Container(
+                          height: 64,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: colors.secondary,
+                            borderRadius: BorderRadius.circular(32),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AppSvgIcon(
+                                body: AppIconPaths.check,
+                                color: ink,
+                                size: 20,
+                                stroke: 2.6,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                'ARRIVED & DISMISS',
+                                style: typography.bodyLarge.copyWith(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.96,
+                                  color: ink,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        builder: (context) {
-                          return SafeArea(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24.0),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text(
-                                    'Snooze Alarm',
-                                    style: typography.titleLarge.copyWith(
-                                      color: colors.textPrimary,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 24),
-                                  if (kDebugMode) ...[
-                                    ListTile(
-                                      leading: Icon(Icons.snooze_rounded, color: colors.primary),
-                                      title: Text('Snooze for 10 Seconds (Debug)', style: TextStyle(color: colors.textPrimary)),
-                                      onTap: () {
-                                        Navigator.pop(context);
-                                        _onSnooze(const Duration(seconds: 10));
-                                      },
-                                    ),
-                                    const Divider(),
-                                  ],
-                                  ListTile(
-                                    leading: Icon(Icons.snooze_rounded, color: colors.primary),
-                                    title: Text('Snooze for 2 Minutes', style: TextStyle(color: colors.textPrimary)),
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      _onSnooze(const Duration(minutes: 2));
-                                    },
-                                  ),
-                                  const Divider(),
-                                  ListTile(
-                                    leading: Icon(Icons.snooze_rounded, color: colors.primary),
-                                    title: Text('Snooze for 5 Minutes', style: TextStyle(color: colors.textPrimary)),
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      _onSnooze(const Duration(minutes: 5));
-                                    },
-                                  ),
-                                  const Divider(),
-                                  ListTile(
-                                    leading: Icon(Icons.snooze_rounded, color: colors.primary),
-                                    title: Text('Snooze for 10 Minutes', style: TextStyle(color: colors.textPrimary)),
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      _onSnooze(const Duration(minutes: 10));
-                                    },
-                                  ),
-                                ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    PressScale(
+                      scale: 0.95,
+                      onTap: () => unawaited(_openSnooze()),
+                      child: Container(
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(
+                            color: white.withValues(alpha: 0.4),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AppSvgIcon(
+                              body: AppIconPaths.snooze,
+                              color: white,
+                              size: 20,
+                              stroke: 2.2,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              'SNOOZE FOR LATER',
+                              style: typography.bodyLarge.copyWith(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.9,
+                                color: white,
                               ),
                             ),
-                          );
-                        },
-                      );
-                    },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: colors.primary,
-                      side: BorderSide(color: colors.primary.withValues(alpha: 0.5), width: 2),
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                          ],
+                        ),
                       ),
                     ),
-                    child: Text(
-                      'SNOOZE FOR LATER',
-                      style: typography.bodyLarge.copyWith(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
+                  ],
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// The honey pin with its static halo, and the navigation arrow on it.
+class _ArrivedPin extends StatelessWidget {
+  final Color color;
+  final Color ink;
+
+  const _ArrivedPin({required this.color, required this.ink});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(color: color.withValues(alpha: 0.22), spreadRadius: 10),
+        ],
+      ),
+      alignment: Alignment.center,
+      child: AppSvgIcon(
+        body: AppIconPaths.navigation,
+        color: ink,
+        size: 34,
+        stroke: 2.2,
+      ),
+    );
+  }
+}
+
+/// The clock's colon, which blinks on the design's `steps(2, jump-none)`:
+/// fully visible for the first half of each second, then almost invisible.
+class _BlinkingColon extends StatelessWidget {
+  final TextStyle style;
+
+  const _BlinkingColon({required this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    return LoopIn(
+      period: const Duration(seconds: 1),
+      builder: (context, t) => Text(
+        ':',
+        style: style.copyWith(color: t < 0.5 ? style.color : style.color?.withValues(alpha: 0.15)),
+      ),
+    );
+  }
+}
+
+/// Faint concentric rings centred on the clock, as the design's SVG group.
+class _RingsPainter extends CustomPainter {
+  static const _radii = [70.0, 108.0, 150.0, 196.0, 246.0];
+  static const _alphas = [0.22, 0.16, 0.11, 0.07, 0.04];
+
+  final Color color;
+  final double centreY;
+
+  const _RingsPainter({required this.color, required this.centreY});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = Offset(size.width / 2, centreY);
+    for (var i = 0; i < _radii.length; i++) {
+      canvas.drawCircle(
+        centre,
+        _radii[i],
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = color.withValues(alpha: _alphas[i]),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingsPainter old) => old.color != color || old.centreY != centreY;
 }

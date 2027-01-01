@@ -273,7 +273,7 @@ void main() {
     await tester.tap(find.text('SNOOZE FOR LATER'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.text('Snooze for 2 Minutes'));
+    await tester.tap(find.text('Snooze for 2 minutes'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 

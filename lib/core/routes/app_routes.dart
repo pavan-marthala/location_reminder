@@ -8,6 +8,5 @@ class AppRoutes {
   static const locationPicker = '/location-picker';
   static const editReminder = '/reminders/edit';
   static const alarm = '/alarm';
-  static const developerTools = '/settings/developer-tools';
-  static const backgroundProtection = '/settings/background-protection';
+  static const about = '/settings/about';
 }
