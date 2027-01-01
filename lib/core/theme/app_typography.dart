@@ -1,28 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Location Reminder type scale.
+/// Headings (display, headline, titleLarge): Bricolage Grotesque. Everything else: Manrope.
 @immutable
 class AppTypography extends ThemeExtension<AppTypography> {
-  // Display
   final TextStyle displayLarge;
   final TextStyle displayMedium;
   final TextStyle displaySmall;
-  // Headline
   final TextStyle headlineLarge;
   final TextStyle headlineMedium;
   final TextStyle headlineSmall;
-  // Title
   final TextStyle titleLarge;
   final TextStyle titleMedium;
   final TextStyle titleSmall;
-  // Body
   final TextStyle bodyLarge;
   final TextStyle bodyMedium;
   final TextStyle bodySmall;
-  // Label
   final TextStyle labelLarge;
   final TextStyle labelMedium;
   final TextStyle labelSmall;
-  // Custom
   final TextStyle button;
   final TextStyle caption;
 
@@ -46,296 +42,274 @@ class AppTypography extends ThemeExtension<AppTypography> {
     required this.caption,
   });
 
-  // ── Dark Preset ──────────────────────────────────────────────
   static const dark = AppTypography(
-    // — Display (white on dark) —
     displayLarge: TextStyle(
-      fontSize: 57,
-      fontWeight: FontWeight.w600,
-      height: 1.12,
-      fontFamily: 'Inter',
-      color: Color(0xFFF8FAFC),
+      fontSize: 72,
+      fontWeight: FontWeight.w700,
+      height: 1.05,
+      letterSpacing: -2.88,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFFF3F4FA),
     ),
     displayMedium: TextStyle(
-      fontSize: 45,
-      fontWeight: FontWeight.w400,
-      height: 1.16,
-      fontFamily: 'Inter',
-      color: Color(0xFFF8FAFC),
+      fontSize: 46,
+      fontWeight: FontWeight.w700,
+      height: 1.0,
+      letterSpacing: -1.4,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFFF3F4FA),
     ),
     displaySmall: TextStyle(
-      fontSize: 36,
-      fontWeight: FontWeight.w400,
-      height: 1.22,
-      fontFamily: 'Inter',
-      color: Color(0xFFF8FAFC),
+      fontSize: 34,
+      fontWeight: FontWeight.w700,
+      height: 1.12,
+      letterSpacing: -0.7,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFFF3F4FA),
     ),
-
-    // — Headline —
     headlineLarge: TextStyle(
-      fontSize: 32,
-      fontWeight: FontWeight.w600,
-      height: 1.25,
-      fontFamily: 'Inter',
-      color: Color(0xFFF8FAFC),
+      fontSize: 30,
+      fontWeight: FontWeight.w700,
+      height: 1.15,
+      letterSpacing: -0.6,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFFF3F4FA),
     ),
     headlineMedium: TextStyle(
       fontSize: 28,
-      fontWeight: FontWeight.w400,
-      height: 1.29,
-      fontFamily: 'Inter',
-      color: Color(0xFFF8FAFC),
+      fontWeight: FontWeight.w700,
+      height: 1.15,
+      letterSpacing: -0.56,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFFF3F4FA),
     ),
     headlineSmall: TextStyle(
       fontSize: 24,
-      fontWeight: FontWeight.w400,
-      height: 1.33,
-      fontFamily: 'Inter',
-      color: Color(0xFFF8FAFC),
+      fontWeight: FontWeight.w700,
+      height: 1.25,
+      letterSpacing: -0.48,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFFF3F4FA),
     ),
-
-    // — Title —
     titleLarge: TextStyle(
       fontSize: 22,
-      fontWeight: FontWeight.w600,
-      height: 1.27,
-      fontFamily: 'Inter',
-      color: Color(0xFFF8FAFC),
+      fontWeight: FontWeight.w700,
+      height: 1.25,
+      letterSpacing: -0.44,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFFF3F4FA),
     ),
     titleMedium: TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w500,
-      height: 1.5,
-      letterSpacing: 0.15,
-      fontFamily: 'Inter',
-      color: Color(0xFFF8FAFC),
+      fontSize: 17,
+      fontWeight: FontWeight.w800,
+      height: 1.3,
+      fontFamily: 'Manrope',
+      color: Color(0xFFF3F4FA),
     ),
     titleSmall: TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w500,
-      height: 1.43,
-      letterSpacing: 0.1,
-      fontFamily: 'Inter',
-      color: Color(0xFFF8FAFC),
+      fontSize: 15,
+      fontWeight: FontWeight.w700,
+      height: 1.35,
+      fontFamily: 'Manrope',
+      color: Color(0xFFF3F4FA),
     ),
-
-    // — Body —
     bodyLarge: TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,
-      height: 1.5,
-      letterSpacing: 0.5,
-      fontFamily: 'Inter',
-      color: Color(0xFFCBD5E1),
+      height: 1.45,
+      fontFamily: 'Manrope',
+      color: Color(0xFFC9CDE6),
     ),
     bodyMedium: TextStyle(
       fontSize: 14,
-      fontWeight: FontWeight.w400,
-      height: 1.43,
-      letterSpacing: 0.25,
-      fontFamily: 'Inter',
-      color: Color(0xFFCBD5E1),
+      fontWeight: FontWeight.w500,
+      height: 1.45,
+      fontFamily: 'Manrope',
+      color: Color(0xFFC9CDE6),
     ),
     bodySmall: TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w400,
-      height: 1.33,
-      letterSpacing: 0.4,
-      fontFamily: 'Inter',
-      color: Color(0xFF94A3B8),
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+      height: 1.4,
+      fontFamily: 'Manrope',
+      color: Color(0xFF9498B8),
     ),
-
-    // — Label —
     labelLarge: TextStyle(
       fontSize: 14,
-      fontWeight: FontWeight.w500,
-      height: 1.43,
+      fontWeight: FontWeight.w700,
+      height: 1.4,
       letterSpacing: 0.1,
-      fontFamily: 'Inter',
-      color: Color(0xFFCBD5E1),
+      fontFamily: 'Manrope',
+      color: Color(0xFFC9CDE6),
     ),
     labelMedium: TextStyle(
       fontSize: 12,
-      fontWeight: FontWeight.w500,
-      height: 1.33,
-      letterSpacing: 0.5,
-      fontFamily: 'Inter',
-      color: Color(0xFF94A3B8),
+      fontWeight: FontWeight.w700,
+      height: 1.35,
+      letterSpacing: 0.2,
+      fontFamily: 'Manrope',
+      color: Color(0xFF9498B8),
     ),
     labelSmall: TextStyle(
       fontSize: 11,
-      fontWeight: FontWeight.w500,
-      height: 1.45,
-      letterSpacing: 0.5,
-      fontFamily: 'Inter',
-      color: Color(0xFF64748B),
+      fontWeight: FontWeight.w800,
+      height: 1.35,
+      letterSpacing: 1.0,
+      fontFamily: 'Manrope',
+      color: Color(0xFF6E7294),
     ),
-
-    // — Custom —
     button: TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w500,
-      height: 1.42,
-      letterSpacing: 0.1,
-      fontFamily: 'Inter',
+      fontSize: 15,
+      fontWeight: FontWeight.w800,
+      height: 1.3,
+      letterSpacing: 0.9,
+      fontFamily: 'Manrope',
       color: Color(0xFFFFFFFF),
     ),
     caption: TextStyle(
       fontSize: 12,
-      fontWeight: FontWeight.w400,
-      height: 1.33,
-      letterSpacing: 0.4,
-      fontFamily: 'Inter',
-      color: Color(0xFF94A3B8),
+      fontWeight: FontWeight.w500,
+      height: 1.35,
+      letterSpacing: 0.2,
+      fontFamily: 'Manrope',
+      color: Color(0xFF9498B8),
     ),
   );
-  // ── LIGHT PRESET ─────────────────────────────────────────────
-  // Same font sizes, weights, heights — only colors flipped for dark text on white
+
   static const light = AppTypography(
-    // Display — slate-900
     displayLarge: TextStyle(
-      fontSize: 57,
-      fontWeight: FontWeight.w600,
-      height: 1.12,
-      fontFamily: 'Inter',
-      color: Color(0xFF0F172A),
+      fontSize: 72,
+      fontWeight: FontWeight.w700,
+      height: 1.05,
+      letterSpacing: -2.88,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFF14172E),
     ),
     displayMedium: TextStyle(
-      fontSize: 45,
-      fontWeight: FontWeight.w400,
-      height: 1.16,
-      fontFamily: 'Inter',
-      color: Color(0xFF0F172A),
+      fontSize: 46,
+      fontWeight: FontWeight.w700,
+      height: 1.0,
+      letterSpacing: -1.4,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFF14172E),
     ),
     displaySmall: TextStyle(
-      fontSize: 36,
-      fontWeight: FontWeight.w400,
-      height: 1.22,
-      fontFamily: 'Inter',
-      color: Color(0xFF0F172A),
+      fontSize: 34,
+      fontWeight: FontWeight.w700,
+      height: 1.12,
+      letterSpacing: -0.7,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFF14172E),
     ),
-
-    // Headline — slate-900
     headlineLarge: TextStyle(
-      fontSize: 32,
-      fontWeight: FontWeight.w600,
-      height: 1.25,
-      fontFamily: 'Inter',
-      color: Color(0xFF0F172A),
+      fontSize: 30,
+      fontWeight: FontWeight.w700,
+      height: 1.15,
+      letterSpacing: -0.6,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFF14172E),
     ),
     headlineMedium: TextStyle(
       fontSize: 28,
-      fontWeight: FontWeight.w400,
-      height: 1.29,
-      fontFamily: 'Inter',
-      color: Color(0xFF0F172A),
+      fontWeight: FontWeight.w700,
+      height: 1.15,
+      letterSpacing: -0.56,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFF14172E),
     ),
     headlineSmall: TextStyle(
       fontSize: 24,
-      fontWeight: FontWeight.w400,
-      height: 1.33,
-      fontFamily: 'Inter',
-      color: Color(0xFF0F172A),
+      fontWeight: FontWeight.w700,
+      height: 1.25,
+      letterSpacing: -0.48,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFF14172E),
     ),
-
-    // Title — slate-900
     titleLarge: TextStyle(
       fontSize: 22,
-      fontWeight: FontWeight.w600,
-      height: 1.27,
-      fontFamily: 'Inter',
-      color: Color(0xFF0F172A),
+      fontWeight: FontWeight.w700,
+      height: 1.25,
+      letterSpacing: -0.44,
+      fontFamily: 'Bricolage Grotesque',
+      color: Color(0xFF14172E),
     ),
     titleMedium: TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w500,
-      height: 1.50,
-      letterSpacing: 0.15,
-      fontFamily: 'Inter',
-      color: Color(0xFF0F172A),
+      fontSize: 17,
+      fontWeight: FontWeight.w800,
+      height: 1.3,
+      fontFamily: 'Manrope',
+      color: Color(0xFF14172E),
     ),
     titleSmall: TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w500,
-      height: 1.43,
-      letterSpacing: 0.10,
-      fontFamily: 'Inter',
-      color: Color(0xFF0F172A),
+      fontSize: 15,
+      fontWeight: FontWeight.w700,
+      height: 1.35,
+      fontFamily: 'Manrope',
+      color: Color(0xFF14172E),
     ),
-
-    // Body — slate-700 for large, slate-500 for small
     bodyLarge: TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,
-      height: 1.50,
-      letterSpacing: 0.50,
-      fontFamily: 'Inter',
-      color: Color(0xFF334155),
+      height: 1.45,
+      fontFamily: 'Manrope',
+      color: Color(0xFF4A4D70),
     ),
     bodyMedium: TextStyle(
       fontSize: 14,
-      fontWeight: FontWeight.w400,
-      height: 1.43,
-      letterSpacing: 0.25,
-      fontFamily: 'Inter',
-      color: Color(0xFF334155),
+      fontWeight: FontWeight.w500,
+      height: 1.45,
+      fontFamily: 'Manrope',
+      color: Color(0xFF4A4D70),
     ),
     bodySmall: TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w400,
-      height: 1.33,
-      letterSpacing: 0.40,
-      fontFamily: 'Inter',
-      color: Color(0xFF64748B),
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+      height: 1.4,
+      fontFamily: 'Manrope',
+      color: Color(0xFF5E6180),
     ),
-
-    // Label — slate-700 / slate-500 / slate-400
     labelLarge: TextStyle(
       fontSize: 14,
-      fontWeight: FontWeight.w500,
-      height: 1.43,
-      letterSpacing: 0.10,
-      fontFamily: 'Inter',
-      color: Color(0xFF334155),
+      fontWeight: FontWeight.w700,
+      height: 1.4,
+      letterSpacing: 0.1,
+      fontFamily: 'Manrope',
+      color: Color(0xFF4A4D70),
     ),
     labelMedium: TextStyle(
       fontSize: 12,
-      fontWeight: FontWeight.w500,
-      height: 1.33,
-      letterSpacing: 0.50,
-      fontFamily: 'Inter',
-      color: Color(0xFF64748B),
+      fontWeight: FontWeight.w700,
+      height: 1.35,
+      letterSpacing: 0.2,
+      fontFamily: 'Manrope',
+      color: Color(0xFF5E6180),
     ),
     labelSmall: TextStyle(
       fontSize: 11,
-      fontWeight: FontWeight.w500,
-      height: 1.45,
-      letterSpacing: 0.50,
-      fontFamily: 'Inter',
-      color: Color(0xFF94A3B8),
+      fontWeight: FontWeight.w800,
+      height: 1.35,
+      letterSpacing: 1.0,
+      fontFamily: 'Manrope',
+      color: Color(0xFF8A8DA8),
     ),
-
-    // Button — always white (sits on colored button backgrounds)
     button: TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w500,
-      height: 1.42,
-      letterSpacing: 0.10,
-      fontFamily: 'Inter',
+      fontSize: 15,
+      fontWeight: FontWeight.w800,
+      height: 1.3,
+      letterSpacing: 0.9,
+      fontFamily: 'Manrope',
       color: Color(0xFFFFFFFF),
     ),
-
-    // Caption — slate-500
     caption: TextStyle(
       fontSize: 12,
-      fontWeight: FontWeight.w400,
-      height: 1.33,
-      letterSpacing: 0.40,
-      fontFamily: 'Inter',
-      color: Color(0xFF64748B),
+      fontWeight: FontWeight.w500,
+      height: 1.35,
+      letterSpacing: 0.2,
+      fontFamily: 'Manrope',
+      color: Color(0xFF5E6180),
     ),
   );
-  // ── copyWith ─────────────────────────────────────────────────
+
   @override
   AppTypography copyWith({
     TextStyle? displayLarge,
@@ -377,7 +351,6 @@ class AppTypography extends ThemeExtension<AppTypography> {
     );
   }
 
-  // ── lerp ─────────────────────────────────────────────────────
   @override
   AppTypography lerp(covariant ThemeExtension<AppTypography>? other, double t) {
     if (other is! AppTypography) return this;

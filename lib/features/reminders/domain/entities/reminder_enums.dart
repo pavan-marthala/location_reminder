@@ -96,6 +96,7 @@ enum SortOption {
   recentlyCreated,
   oldestCreated,
   recentlyUpdated,
+  oldestUpdated,
   activeFirst,
   snoozedFirst;
 
@@ -115,6 +116,8 @@ enum SortOption {
         return 'Oldest Created';
       case SortOption.recentlyUpdated:
         return 'Recently Updated';
+      case SortOption.oldestUpdated:
+        return 'Oldest Updated';
       case SortOption.activeFirst:
         return 'Active First';
       case SortOption.snoozedFirst:

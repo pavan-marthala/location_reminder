@@ -66,6 +66,11 @@ class ReminderQueryService {
           final timeB = b.updatedAt ?? b.createdAt;
           return timeB.compareTo(timeA);
 
+        case SortOption.oldestUpdated:
+          final oldA = a.updatedAt ?? a.createdAt;
+          final oldB = b.updatedAt ?? b.createdAt;
+          return oldA.compareTo(oldB);
+
         case SortOption.activeFirst:
           final isAActive = a.status == 'active' ? 0 : 1;
           final isBActive = b.status == 'active' ? 0 : 1;
