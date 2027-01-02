@@ -13,6 +13,9 @@ abstract class AlarmService {
 
   /// Starts ringing for [reminderId]. Calling it again for the same reminder
   /// while it rings does nothing. A null [tonePath] uses the saved setting.
+  /// Starts the tone. With a [reminderId] it is a real alarm: notification,
+  /// pending state and lock screen. Without one it is a test or tone preview:
+  /// sound and vibration only.
   Future<void> playAlarm([String? tonePath, int? reminderId, String? title]);
 
   /// Silences the ring and marks the alarm as handled.
@@ -43,13 +46,18 @@ class AlarmServiceImpl implements AlarmService {
   Future<void> playAlarm([String? tonePath, int? reminderId, String? title]) async {
     final tone = tonePath ?? _settingsService.getSelectedAlarmTonePath();
     try {
-      await _channel.invokeMethod<bool>('startRinging', {
-        'id': reminderId ?? 0,
-        'title': title ?? 'Reminder',
-        'tone': tone,
-      });
+      if (reminderId == null) {
+        // No reminder: a test or tone preview. Sound and vibration only.
+        await _channel.invokeMethod<bool>('startPreview', {'tone': tone});
+      } else {
+        await _channel.invokeMethod<bool>('startRinging', {
+          'id': reminderId,
+          'title': title ?? 'Reminder',
+          'tone': tone,
+        });
+      }
       _isPlaying = true;
-      debugPrint('[ALARM] Ringing for ${reminderId ?? 0}');
+      debugPrint('[ALARM] Ringing for ${reminderId ?? 'preview'}');
     } on PlatformException catch (e) {
       _isPlaying = false;
       debugPrint('[ALARM] Could not start ringing: $e');

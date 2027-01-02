@@ -46,6 +46,8 @@ object AlarmRinger {
     const val KEY_RINGING = "alarm_ringing_id"
     const val KEY_PENDING = "alarm_pending_id"
     const val KEY_LOCK_UI = "alarm_lock_ui_pending"
+    const val KEY_TONE = "selected_alarm_tone_path"
+    const val KEY_VIBRATION = "vibration_pattern"
 
     private const val CHANNEL_ID = "alarm_ring_v1"
     private const val CHANNEL_NAME = "Alarm ringing"
@@ -56,6 +58,7 @@ object AlarmRinger {
     private val handler = Handler(Looper.getMainLooper())
     private var player: MediaPlayer? = null
     private var ringingId = 0
+    private var ringingTone: String? = null
     private var appContext: Context? = null
     private val autoStop = Runnable { appContext?.let { stop(it) } }
 
@@ -68,10 +71,14 @@ object AlarmRinger {
 
         postNotification(app, reminderId, title)
 
-        if (player?.isPlaying == true && ringingId == reminderId) return
+        // The Settings tone rings. The tone passed in is used only when it is
+        // set (a preview), and the bundled default when nothing was chosen.
+        val tone = tonePath ?: FlutterPrefs.readString(app, KEY_TONE)
+        if (player?.isPlaying == true && ringingId == reminderId && ringingTone == tone) return
         ringingId = reminderId
+        ringingTone = tone
         FlutterPrefs.writeLong(app, KEY_RINGING, reminderId.toLong())
-        startTone(app, tonePath)
+        startTone(app, tone)
         startVibration(app)
         handler.removeCallbacks(autoStop)
         handler.postDelayed(autoStop, AUTO_STOP_MS)
@@ -86,7 +93,26 @@ object AlarmRinger {
             NotificationManagerCompat.from(context.applicationContext).cancel(ringingId)
         }
         ringingId = 0
+        ringingTone = null
         FlutterPrefs.remove(context.applicationContext, KEY_RINGING)
+    }
+
+    /**
+     * Plays [tonePath] and vibrates, for testing in Settings. Unlike [start] it
+     * posts no notification, writes no pending or lock-screen state, and does
+     * not launch the app, so monitoring is not touched. A real ringing alarm
+     * is never replaced.
+     */
+    fun preview(context: Context, tonePath: String?) {
+        if (ringingId > 0) return
+        val app = context.applicationContext
+        appContext = app
+        handler.removeCallbacks(autoStop)
+        val tone = tonePath ?: FlutterPrefs.readString(app, KEY_TONE)
+        ringingTone = tone
+        startTone(app, tone)
+        startVibration(app)
+        handler.postDelayed(autoStop, AUTO_STOP_MS)
     }
 
     /** The user has dealt with the alarm screen (dismissed or snoozed). */
@@ -156,15 +182,49 @@ object AlarmRinger {
 
     // --- Vibration --------------------------------------------------------
 
+    /** A waveform: [timings] alternate off/on in ms, [amplitudes] are 0-255. */
+    private class Shape(val timings: LongArray, val amplitudes: IntArray?)
+
+    /** The three Settings patterns. The names match the Dart enum. */
+    private fun shapeFor(name: String?): Shape = when (name) {
+        "strong" -> Shape(
+            longArrayOf(0, 800, 200, 800, 1000),
+            intArrayOf(0, 255, 0, 255, 0),
+        )
+        "emergency" -> Shape(
+            // SOS: three short pulses, three long, then a pause.
+            longArrayOf(0, 200, 150, 200, 150, 200, 150, 600, 150, 600, 150, 600, 900),
+            intArrayOf(0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0),
+        )
+        else -> Shape(longArrayOf(0, 500, 1000), null)
+    }
+
     private fun startVibration(context: Context) {
         if (FlutterPrefs.readBool(context, "vibration_enabled") == false) return
         val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
-        val pattern = longArrayOf(0, 500, 1000)
+        if (!vibrator.hasVibrator()) return
+        playShape(vibrator, shapeFor(FlutterPrefs.readString(context, KEY_VIBRATION)), repeat = 0)
+    }
+
+    /** Plays one pattern once, so the user can feel it in Settings. */
+    fun previewVibration(context: Context, name: String?) {
+        val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
+        if (!vibrator.hasVibrator()) return
+        playShape(vibrator, shapeFor(name), repeat = -1)
+    }
+
+    private fun playShape(vibrator: Vibrator, shape: Shape, repeat: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0))
+            val amplitudes = shape.amplitudes
+            val effect = if (amplitudes != null && vibrator.hasAmplitudeControl()) {
+                VibrationEffect.createWaveform(shape.timings, amplitudes, repeat)
+            } else {
+                VibrationEffect.createWaveform(shape.timings, repeat)
+            }
+            vibrator.vibrate(effect)
         } else {
             @Suppress("DEPRECATION")
-            vibrator.vibrate(pattern, 0)
+            vibrator.vibrate(shape.timings, repeat)
         }
     }
 

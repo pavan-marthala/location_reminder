@@ -138,6 +138,14 @@ class MainActivity : FlutterActivity() {
                     clearAlarmLockScreen()
                     result.success(true)
                 }
+                "startPreview" -> {
+                    AlarmRinger.preview(this, call.argument<String>("tone"))
+                    result.success(true)
+                }
+                "previewVibration" -> {
+                    AlarmRinger.previewVibration(this, call.argument<String>("pattern"))
+                    result.success(true)
+                }
                 "pendingAlarmId" -> {
                     result.success(FlutterPrefs.readLong(this, AlarmRinger.KEY_PENDING) ?: 0L)
                 }

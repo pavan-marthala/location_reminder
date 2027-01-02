@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
@@ -8,6 +9,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:reminders/core/di/injection.dart';
 import 'package:reminders/core/routes/app_routes.dart';
 import 'package:reminders/core/services/background_protection_service.dart';
+import 'package:reminders/core/services/vibration_preview.dart';
 import 'package:reminders/core/theme/app_theme.dart';
 import 'package:reminders/core/utils/app_toast.dart';
 import 'package:reminders/core/widgets/app_motion.dart';
@@ -255,12 +257,15 @@ class _SettingsViewState extends State<_SettingsView>
                           delay: _stagger(7),
                           child: _VibrationCards(
                             selected: state.selectedVibrationPattern,
-                            onSelect: (pattern) => _send(
-                              context,
-                              ValidationEvent.changeVibrationPattern(
-                                pattern: pattern,
-                              ),
-                            ),
+                            onSelect: (pattern) {
+                              unawaited(previewVibrationPattern(pattern));
+                              _send(
+                                context,
+                                ValidationEvent.changeVibrationPattern(
+                                  pattern: pattern,
+                                ),
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(height: 22),

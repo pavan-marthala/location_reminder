@@ -179,7 +179,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Future<void> _startAlarmTone(int id, String? title) async {
     try {
       final reminder = await getIt<ReminderRepository>().getReminderById(id);
-      await getIt<AlarmService>().playAlarm(reminder?.alarmTone, id, title ?? reminder?.title);
+      // Null tone: the Settings choice rings, not the reminder's copy.
+      await getIt<AlarmService>().playAlarm(null, id, title ?? reminder?.title);
     } catch (e) {
       debugPrint('[ALARM] Tone start at trigger failed for $id: $e');
     }
@@ -216,6 +217,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         debugPrint('[MAIN] Alarm push failed for $id: $e');
       } finally {
         _alarmPushInFlight.remove(id);
+        // Closing the alarm reveals the route beneath it. If the splash is
+        // underneath and already bootstrapped, the redirect must run again,
+        // or the app stays on splash until it is restarted.
+        _goRouter.refresh();
       }
     }();
   }

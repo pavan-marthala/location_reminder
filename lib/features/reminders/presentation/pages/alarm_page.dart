@@ -86,7 +86,7 @@ class _AlarmPageState extends State<AlarmPage> {
         // idempotent: it starts the tone only if it is not ringing yet.
         try {
           if (reminder != null) {
-            await getIt<AlarmService>().playAlarm(reminder.alarmTone, widget.reminderId, reminder.title);
+            await getIt<AlarmService>().playAlarm(null, widget.reminderId, reminder.title);
           }
         } catch (e) {
           debugPrint('[ALARM] Tone start failed for ${widget.reminderId}: $e');

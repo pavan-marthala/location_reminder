@@ -17,8 +17,8 @@ class AlarmReceiver : BroadcastReceiver() {
         if (intent.action != AlarmScheduler.ACTION_FIRE) return
         val id = intent.getIntExtra(AlarmRinger.EXTRA_ID, 0)
         val title = intent.getStringExtra(AlarmRinger.EXTRA_TITLE) ?: "Reminder"
-        val tone = intent.getStringExtra(AlarmRinger.EXTRA_TONE)
         Log.i("AlarmReceiver", "Alarm fired for reminder $id")
-        AlarmRinger.start(context, id, title, tone)
+        // No tone: the Settings choice rings, not the reminder's copy.
+        AlarmRinger.start(context, id, title, null)
     }
 }

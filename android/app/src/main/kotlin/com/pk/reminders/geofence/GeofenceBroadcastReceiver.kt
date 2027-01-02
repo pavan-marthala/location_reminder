@@ -47,7 +47,8 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
             )
             PendingTrigger.set(context, target.first)
             val spec = GeofenceManager.load(context).firstOrNull { it.id == target.first }
-            AlarmRinger.start(context, target.first, spec?.title ?: "Reminder", spec?.tone)
+            // No tone: the Settings choice rings, not the reminder's copy.
+            AlarmRinger.start(context, target.first, spec?.title ?: "Reminder", null)
         } else {
             val approachId = triggered.first().first
             Log.i(TAG, "Approach geofence entered for reminder $approachId")
