@@ -8,7 +8,7 @@ Please read our [Code of Conduct](CODE_OF_CONDUCT.md) before participating. By c
 
 ### Prerequisites
 
-- **Flutter SDK** — see `pubspec.yaml` (`environment.sdk`). A recent stable Flutter (≥ 3.35) is recommended.
+- **Flutter SDK** on the stable channel, matching the Dart constraint in `pubspec.yaml` (`environment.sdk`).
 - **Android SDK** with platform tools (`adb`) for device/emulator testing.
 - A **Mapbox access token** for the map picker. The app reads it at build time — never commit a real token to the repo.
 
@@ -70,7 +70,7 @@ flutter build apk --debug
 - Keep changes consistent with the surrounding architecture: **Drift/SQLite** for persistence, **`flutter_background_service`** + Play Services geofencing for background monitoring, **Mapbox** for maps.
 - Prefer small, focused diffs. Do not reformat unrelated files.
 - Add or update tests for behavior changes (unit tests under `test/` run with `flutter test`).
-- Do not commit `build/` outputs, generated files unrelated to your change, local env files, or tokens. `app.env`/`.env` are git-ignored for this reason.
+- Do not commit `build/` outputs, generated files unrelated to your change, signing keys (`*.jks`, `key.properties`), local env files, or tokens. These patterns are git-ignored, but check `git status` before you commit.
 
 ### Commit messages
 
