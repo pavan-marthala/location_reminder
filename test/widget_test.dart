@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:reminders/core/services/alarm_service.dart';
+import 'package:reminders/core/services/background_protection_service.dart';
 import 'package:reminders/core/services/background_service.dart';
 import 'package:reminders/core/services/location_service.dart';
 import 'package:reminders/core/services/notification_service.dart';
@@ -38,9 +39,11 @@ class MockAlarmService implements AlarmService {
   @override
   Future<void> init() async {}
   @override
-  Future<void> playAlarm([String? customPath]) async {}
+  Future<void> playAlarm([String? tonePath, int? reminderId, String? title]) async {}
   @override
   Future<void> stopAlarm() async {}
+  @override
+  Future<int> pendingAlarmId() async => 0;
   @override
   bool get isPlaying => false;
 }
@@ -166,6 +169,52 @@ class MockSettingsService implements SettingsService {
   SortOption getSortOption() => _sortOption;
 }
 
+class MockBackgroundProtectionService implements BackgroundProtectionService {
+  @override
+  Future<DeviceInfo> getDeviceInfo() async => const DeviceInfo(
+        manufacturer: 'test',
+        brand: 'test',
+        model: 'test',
+        sdkInt: 36,
+        isOppoOrColorOS: false,
+      );
+  @override
+  Future<bool> isIgnoringBatteryOptimizations() async => true;
+  @override
+  Future<bool> requestBatteryOptimizationExemption() async => true;
+  @override
+  Future<bool> openBatteryOptimizationSettings() async => true;
+  @override
+  Future<bool> openApplicationDetails() async => true;
+  @override
+  Future<bool> openOppoAutoLaunchSettings() async => true;
+  @override
+  Future<bool> openOppoAppBatterySettings() async => true;
+  @override
+  Future<bool> canScheduleExactAlarms() async => true;
+  @override
+  Future<bool> openExactAlarmSettings() async => true;
+  @override
+  Future<bool> clearAlarmLockScreen() async => true;
+  @override
+  Future<bool> openAppPermissionSettings({String? permission}) async => true;
+  @override
+  Future<bool> canUseFullScreenIntent() async => true;
+  @override
+  Future<bool> openFullScreenIntentSettings() async => true;
+  @override
+  Future<ProtectionStatus> getProtectionStatus() async =>
+      const ProtectionStatus(
+        overallState: ProtectionOverallState.protected,
+        isBatteryOptimizationExempt: true,
+        isLocationAlwaysGranted: true,
+        isNotificationGranted: true,
+        isOppoOrColorOS: false,
+        oemReviewNeeded: false,
+        isForegroundServiceRunning: false,
+      );
+}
+
 class MockMonitoringCoordinator implements MonitoringCoordinator {
   bool _monitoringEnabled = true;
 
@@ -206,6 +255,9 @@ void main() {
       getIt.registerLazySingleton<PermissionValidationService>(
         () => MockPermissionValidationService(),
       );
+      getIt.registerLazySingleton<BackgroundProtectionService>(
+        () => MockBackgroundProtectionService(),
+      );
       getIt.registerLazySingleton<AppRoutingNotifier>(
         () => AppRoutingNotifier(getIt<PermissionValidationService>()),
       );
@@ -231,7 +283,8 @@ void main() {
     // Allow asynchronous operations to run
     await tester.pumpAndSettle();
 
-    // Verify that the title is displayed.
-    expect(find.text('Never Miss Your Stop Again'), findsOneWidget);
+    // The mocked permissions are all granted, so onboarding auto-advances to
+    // its finish step instead of the welcome step.
+    expect(find.text('All aboard!'), findsOneWidget);
   });
 }

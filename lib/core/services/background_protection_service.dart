@@ -82,7 +82,16 @@ abstract class BackgroundProtectionService {
   /// Opens this app's permission settings screen directly. Used by
   /// onboarding for the "Allow all the time" step, where the generic
   /// application-details intent has no handler on some ColorOS builds.
-  Future<bool> openAppPermissionSettings();
+  /// When [permission] is given (e.g. ACCESS_FINE_LOCATION), the native
+  /// side deep-links straight to that permission's page.
+  Future<bool> openAppPermissionSettings({String? permission});
+
+  /// Whether full-screen-intent special access is granted (Android 14+).
+  /// Without it, alarm notifications post as heads-ups only.
+  Future<bool> canUseFullScreenIntent();
+
+  /// Opens the full-screen-intent special-access settings page.
+  Future<bool> openFullScreenIntentSettings();
   Future<ProtectionStatus> getProtectionStatus();
 }
 
@@ -140,7 +149,9 @@ class BackgroundProtectionServiceImpl implements BackgroundProtectionService {
     try {
       final isExempt =
           await _channel.invokeMethod<bool>('isIgnoringBatteryOptimizations');
-      final result = isExempt ?? true;
+      // Fail closed: a null result means the check did not complete, and
+      // onboarding must ask for the exemption rather than assume it.
+      final result = isExempt ?? false;
       _log('BACKGROUND_PROTECTION', 'BATTERY_OPTIMIZATION_STATUS: exempt=$result');
       return result;
     } catch (e) {
@@ -256,14 +267,48 @@ class BackgroundProtectionServiceImpl implements BackgroundProtectionService {
   }
 
   @override
-  Future<bool> openAppPermissionSettings() async {
-    _log('BACKGROUND_PROTECTION', 'OPENING_APP_PERMISSION_SETTINGS');
+  Future<bool> openAppPermissionSettings({String? permission}) async {
+    _log(
+      'BACKGROUND_PROTECTION',
+      'OPENING_APP_PERMISSION_SETTINGS permission=$permission',
+    );
     try {
-      final res = await _channel.invokeMethod<bool>('openAppPermissionSettings');
+      final res = await _channel.invokeMethod<bool>(
+        'openAppPermissionSettings',
+        permission == null ? null : {'permission': permission},
+      );
       return res ?? false;
     } catch (e) {
       _log('BACKGROUND_PROTECTION', 'APP_PERMISSION_SETTINGS_ERROR: $e');
       return openApplicationDetails();
+    }
+  }
+
+  @override
+  Future<bool> canUseFullScreenIntent() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return true;
+    try {
+      final res = await _channel.invokeMethod<bool>('canUseFullScreenIntent');
+      final granted = res ?? true;
+      _log('BACKGROUND_PROTECTION', 'FULL_SCREEN_INTENT_STATUS: granted=$granted');
+      return granted;
+    } catch (e) {
+      _log('BACKGROUND_PROTECTION', 'FULL_SCREEN_INTENT_CHECK_ERROR: $e');
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> openFullScreenIntentSettings() async {
+    _log('BACKGROUND_PROTECTION', 'OPENING_FULL_SCREEN_INTENT_SETTINGS');
+    try {
+      final res = await _channel.invokeMethod<bool>(
+        'openFullScreenIntentSettings',
+      );
+      return res ?? false;
+    } catch (e) {
+      _log('BACKGROUND_PROTECTION', 'FULL_SCREEN_INTENT_SETTINGS_ERROR: $e');
+      return openAppPermissionSettings();
     }
   }
 

@@ -59,9 +59,6 @@ class ReminderRepositoryImpl implements ReminderRepository {
   }
 
   @override
-  Future<int> reactivateExpiredSnoozes() {
-    return _datasource.reactivateExpiredSnoozes();
-  }
 
   @override
   Future<int> claimTrigger(int id, DateTime now) {

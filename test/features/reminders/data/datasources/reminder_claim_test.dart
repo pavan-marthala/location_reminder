@@ -41,26 +41,6 @@ void main() {
     expect(row.status, 'triggered');
   });
 
-  test('expired snoozes are reactivated for monitoring', () async {
-    final id = await database.into(database.reminders).insert(
-          RemindersCompanion.insert(
-            title: 'Snoozed reminder',
-            latitude: 17.38,
-            longitude: 78.48,
-            radius: 200,
-            status: const Value('snoozed'),
-            snoozedUntil: Value(DateTime(2020)),
-            createdAt: DateTime(2026),
-          ),
-        );
-
-    expect(await datasource.reactivateExpiredSnoozes(), 1);
-    final row = await datasource.getReminderById(id);
-    expect(row!.status, 'active');
-    expect(row.isTriggered, isFalse);
-    expect(row.snoozedUntil, isNull);
-  });
-
   test('claimTrigger ignores snoozed and completed reminders', () async {
     final snoozed = await insertReminder(status: 'snoozed');
     final completed = await insertReminder(status: 'completed');

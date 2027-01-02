@@ -9,6 +9,11 @@ import 'package:reminders/core/services/settings_service.dart';
 
 import 'monitoring_coordinator_test.dart' as fixtures;
 
+class _NotFinishedSettings extends fixtures.FakeSettingsService {
+  @override
+  bool isOnboardingCompleted() => false;
+}
+
 class FakeLocationService implements LocationService {
   LocationPermission permission = LocationPermission.always;
 
@@ -58,12 +63,12 @@ class FakeBackgroundProtectionService implements BackgroundProtectionService {
   Future<bool> isIgnoringBatteryOptimizations() async => exempt;
   @override
   Future<DeviceInfo> getDeviceInfo() async => const DeviceInfo(
-        manufacturer: 'test',
-        brand: 'test',
-        model: 'test',
-        sdkInt: 34,
-        isOppoOrColorOS: false,
-      );
+    manufacturer: 'test',
+    brand: 'test',
+    model: 'test',
+    sdkInt: 34,
+    isOppoOrColorOS: false,
+  );
   @override
   Future<bool> requestBatteryOptimizationExemption() async => exempt;
   @override
@@ -81,17 +86,21 @@ class FakeBackgroundProtectionService implements BackgroundProtectionService {
   @override
   Future<bool> clearAlarmLockScreen() async => true;
   @override
-  Future<bool> openAppPermissionSettings() async => true;
+  Future<bool> openAppPermissionSettings({String? permission}) async => true;
+  @override
+  Future<bool> canUseFullScreenIntent() async => true;
+  @override
+  Future<bool> openFullScreenIntentSettings() async => true;
   @override
   Future<ProtectionStatus> getProtectionStatus() async => ProtectionStatus(
-        overallState: ProtectionOverallState.protected,
-        isBatteryOptimizationExempt: exempt,
-        isLocationAlwaysGranted: true,
-        isNotificationGranted: true,
-        isOppoOrColorOS: false,
-        oemReviewNeeded: false,
-        isForegroundServiceRunning: true,
-      );
+    overallState: ProtectionOverallState.protected,
+    isBatteryOptimizationExempt: exempt,
+    isLocationAlwaysGranted: true,
+    isNotificationGranted: true,
+    isOppoOrColorOS: false,
+    oemReviewNeeded: false,
+    isForegroundServiceRunning: true,
+  );
 }
 
 void main() {
@@ -114,9 +123,7 @@ void main() {
     getIt.registerLazySingleton<SettingsService>(
       () => fixtures.FakeSettingsService(),
     );
-    getIt.registerLazySingleton<BackgroundProtectionService>(
-      () => protection,
-    );
+    getIt.registerLazySingleton<BackgroundProtectionService>(() => protection);
     service = PermissionValidationServiceImpl(location, notifications);
   });
 
@@ -125,22 +132,20 @@ void main() {
     getIt.unregister<BackgroundProtectionService>();
   });
 
-  test('ready when all prerequisites are granted', () async {
-    expect(await service.isAppReady(), isTrue);
-  });
+  test(
+    'ready once onboarding is finished, even with permissions missing',
+    () async {
+      expect(await service.isAppReady(), isTrue);
+      notifications.granted = false;
+      location.permission = LocationPermission.denied;
+      protection.exempt = false;
+      expect(await service.isAppReady(), isTrue);
+    },
+  );
 
-  test('not ready when notification permission is denied', () async {
-    notifications.granted = false;
-    expect(await service.isAppReady(), isFalse);
-  });
-
-  test('not ready when location is only while-in-use', () async {
-    location.permission = LocationPermission.whileInUse;
-    expect(await service.isAppReady(), isFalse);
-  });
-
-  test('not ready without battery optimisation exemption', () async {
-    protection.exempt = false;
+  test('not ready until onboarding is finished', () async {
+    getIt.unregister<SettingsService>();
+    getIt.registerLazySingleton<SettingsService>(() => _NotFinishedSettings());
     expect(await service.isAppReady(), isFalse);
   });
 

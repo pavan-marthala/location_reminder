@@ -1,21 +1,37 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Security fixes land on the latest release only.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+| Version | Supported |
+|---------|-----------|
+| 1.0.x   | ✅        |
+| < 1.0   | ❌        |
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-Use this section to tell people how to report a vulnerability.
+**Please do not open a public issue for a security problem.**
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Report it privately through GitHub:
+
+1. Go to the repository's **Security** tab.
+2. Choose **Report a vulnerability** and describe the issue.
+
+Include, where you can:
+
+- the app version (Settings → About) and the Android version and device model;
+- the steps to reproduce, and the impact you expect;
+- any logs or screenshots that help, with personal data removed.
+
+## What to expect
+
+- We aim to acknowledge a report within **7 days**.
+- We will confirm whether we can reproduce it, and keep you updated while we work on a fix.
+- We will credit you in the release notes if you want us to.
+
+## Scope
+
+In scope: the app, its Android native code, and the release pipeline in this repository.
+
+Out of scope: vulnerabilities in Android, Google Play Services, Mapbox or other third-party software. Report those to their vendors.

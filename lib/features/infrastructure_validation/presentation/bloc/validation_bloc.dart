@@ -66,7 +66,8 @@ class ValidationBloc extends Bloc<ValidationEvent, ValidationState> {
       // Check actual permission statuses from the OS
       final notifGranted = await _notificationService.areNotificationsEnabled();
       final locPerm = await _locationService.checkPermission();
-      final locGranted = locPerm == LocationPermission.always ||
+      final locGranted =
+          locPerm == LocationPermission.always ||
           locPerm == LocationPermission.whileInUse;
       final bgLocGranted = locPerm == LocationPermission.always;
       final alarmTone = _settingsService.getSelectedAlarmTonePath();
@@ -76,13 +77,13 @@ class ValidationBloc extends Bloc<ValidationEvent, ValidationState> {
 
       // Listen to background service events
       await _backgroundSubscription?.cancel();
-      _backgroundSubscription = _backgroundService.backgroundUpdates.listen(
-        (data) {
-          if (data != null) {
-            add(ValidationEvent.updateBackgroundTick(data: data));
-          }
-        },
-      );
+      _backgroundSubscription = _backgroundService.backgroundUpdates.listen((
+        data,
+      ) {
+        if (data != null) {
+          add(ValidationEvent.updateBackgroundTick(data: data));
+        }
+      });
 
       emit(
         state.copyWith(
@@ -118,10 +119,12 @@ class ValidationBloc extends Bloc<ValidationEvent, ValidationState> {
     emit(state.copyWith(errorMessage: null));
     try {
       final granted = await _notificationService.requestPermissions();
-      emit(state.copyWith(
-        isNotificationPermissionGranted: granted,
-        errorMessage: granted ? null : 'Notification permission denied',
-      ));
+      emit(
+        state.copyWith(
+          isNotificationPermissionGranted: granted,
+          errorMessage: granted ? null : 'Notification permission denied',
+        ),
+      );
       // Notify routing notifier of status change
       await _routingNotifier.notifyPermissionChanged();
     } catch (e) {
@@ -151,17 +154,23 @@ class ValidationBloc extends Bloc<ValidationEvent, ValidationState> {
     emit(state.copyWith(errorMessage: null));
     try {
       final status = await _locationService.requestPermission();
-      final granted = status == LocationPermission.always || status == LocationPermission.whileInUse;
+      final granted =
+          status == LocationPermission.always ||
+          status == LocationPermission.whileInUse;
       final bgGranted = status == LocationPermission.always;
-      emit(state.copyWith(
-        isLocationPermissionGranted: granted,
-        isBackgroundLocationPermissionGranted: bgGranted,
-        errorMessage: granted ? null : 'Location permission denied',
-      ));
+      emit(
+        state.copyWith(
+          isLocationPermissionGranted: granted,
+          isBackgroundLocationPermissionGranted: bgGranted,
+          errorMessage: granted ? null : 'Location permission denied',
+        ),
+      );
       // Notify routing notifier of status change
       await _routingNotifier.notifyPermissionChanged();
     } catch (e) {
-      emit(state.copyWith(errorMessage: 'Location permission request error: $e'));
+      emit(
+        state.copyWith(errorMessage: 'Location permission request error: $e'),
+      );
     }
   }
 
@@ -231,28 +240,28 @@ class ValidationBloc extends Bloc<ValidationEvent, ValidationState> {
 
         emit(state.copyWith(isLocationStreamActive: true));
         await _locationSubscription?.cancel();
-    _locationSubscription = _locationService.getLocationStream().listen(
-      (position) {
-        if (!emit.isDone) {
-          emit(
-            state.copyWith(
-              currentCoordinates:
-                  'Lat: ${position.latitude.toStringAsFixed(6)}, Lng: ${position.longitude.toStringAsFixed(6)}',
-            ),
-          );
-        }
-      },
-      onError: (e) {
-        if (!emit.isDone) {
-          emit(
-            state.copyWith(
-              errorMessage: 'Location stream error: $e',
-              isLocationStreamActive: false,
-            ),
-          );
-        }
-      },
-    );
+        _locationSubscription = _locationService.getLocationStream().listen(
+          (position) {
+            if (!emit.isDone) {
+              emit(
+                state.copyWith(
+                  currentCoordinates:
+                      'Lat: ${position.latitude.toStringAsFixed(6)}, Lng: ${position.longitude.toStringAsFixed(6)}',
+                ),
+              );
+            }
+          },
+          onError: (e) {
+            if (!emit.isDone) {
+              emit(
+                state.copyWith(
+                  errorMessage: 'Location stream error: $e',
+                  isLocationStreamActive: false,
+                ),
+              );
+            }
+          },
+        );
       } catch (e) {
         emit(
           state.copyWith(
@@ -305,11 +314,7 @@ class ValidationBloc extends Bloc<ValidationEvent, ValidationState> {
         emit(state.copyWith(isBackgroundServiceRunning: true));
       }
     } catch (e) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Background service toggle error: $e',
-        ),
-      );
+      emit(state.copyWith(errorMessage: 'Background service toggle error: $e'));
     }
   }
 
@@ -330,11 +335,14 @@ class ValidationBloc extends Bloc<ValidationEvent, ValidationState> {
       }
     }
 
-    emit(state.copyWith(
-      isBackgroundServiceRunning: true,
-      latestBackgroundTick: formattedTick,
-      backgroundReadinessState: readinessState ?? state.backgroundReadinessState,
-    ));
+    emit(
+      state.copyWith(
+        isBackgroundServiceRunning: true,
+        latestBackgroundTick: formattedTick,
+        backgroundReadinessState:
+            readinessState ?? state.backgroundReadinessState,
+      ),
+    );
   }
 
   Future<void> _onChangeAlarmTone(
@@ -358,10 +366,12 @@ class ValidationBloc extends Bloc<ValidationEvent, ValidationState> {
     try {
       await _monitoringCoordinator.setMonitoringEnabled(event.enabled);
       final running = await _backgroundService.isRunning();
-      emit(state.copyWith(
-        isMonitoringEnabled: event.enabled,
-        isBackgroundServiceRunning: running,
-      ));
+      emit(
+        state.copyWith(
+          isMonitoringEnabled: event.enabled,
+          isBackgroundServiceRunning: running,
+        ),
+      );
     } catch (e) {
       emit(state.copyWith(errorMessage: 'Failed to toggle monitoring: $e'));
     }
@@ -374,9 +384,7 @@ class ValidationBloc extends Bloc<ValidationEvent, ValidationState> {
     emit(state.copyWith(errorMessage: null));
     try {
       await _settingsService.saveVibrationEnabled(event.enabled);
-      emit(state.copyWith(
-        isVibrationEnabled: event.enabled,
-      ));
+      emit(state.copyWith(isVibrationEnabled: event.enabled));
     } catch (e) {
       emit(state.copyWith(errorMessage: 'Failed to toggle vibration: $e'));
     }
@@ -389,11 +397,11 @@ class ValidationBloc extends Bloc<ValidationEvent, ValidationState> {
     emit(state.copyWith(errorMessage: null));
     try {
       await _settingsService.saveVibrationPattern(event.pattern);
-      emit(state.copyWith(
-        selectedVibrationPattern: event.pattern,
-      ));
+      emit(state.copyWith(selectedVibrationPattern: event.pattern));
     } catch (e) {
-      emit(state.copyWith(errorMessage: 'Failed to update vibration pattern: $e'));
+      emit(
+        state.copyWith(errorMessage: 'Failed to update vibration pattern: $e'),
+      );
     }
   }
 

@@ -82,9 +82,11 @@ class FakeAlarmService implements AlarmService {
   @override
   Future<void> init() async {}
   @override
-  Future<void> playAlarm([String? customPath]) async {}
+  Future<void> playAlarm([String? tonePath, int? reminderId, String? title]) async {}
   @override
   Future<void> stopAlarm() async {}
+  @override
+  Future<int> pendingAlarmId() async => 0;
   @override
   bool get isPlaying => false;
 }
@@ -188,7 +190,11 @@ class FakeBackgroundProtectionService implements BackgroundProtectionService {
   @override
   Future<bool> clearAlarmLockScreen() async => true;
   @override
-  Future<bool> openAppPermissionSettings() async => true;
+  Future<bool> openAppPermissionSettings({String? permission}) async => true;
+  @override
+  Future<bool> canUseFullScreenIntent() async => true;
+  @override
+  Future<bool> openFullScreenIntentSettings() async => true;
   @override
   Future<ProtectionStatus> getProtectionStatus() async => const ProtectionStatus(
         overallState: ProtectionOverallState.needsAttention,
@@ -262,22 +268,22 @@ void main() {
       await tester.pumpAndSettle();
 
       // Welcome step -> location step.
-      await tester.tap(find.text('Continue'));
+      await tester.tap(find.text('Get started'));
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
 
-      expect(find.text('Allow Location Permission'), findsOneWidget);
+      expect(find.text('Allow location\naccess'), findsOneWidget);
       expect(find.text('Location permission was denied.'), findsNothing);
 
       // Tap Allow Location: the request stays pending (system dialog up).
-      await tester.tap(find.text('Allow Location'));
+      await tester.tap(find.text('Allow location'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
       // Regression: previously the tap set _hasRequestedLocation immediately
       // and the denied error flashed before any result returned.
       expect(find.text('Location permission was denied.'), findsNothing);
-      expect(find.text('Allow Location Permission'), findsOneWidget);
+      expect(find.text('Allow location\naccess'), findsOneWidget);
 
       // The user denies in the system dialog: guidance appears only now.
       locationService.pendingRequest!.complete(LocationPermission.denied);

@@ -12,7 +12,6 @@ abstract class ReminderLocalDatasource {
   Future<void> updateReminder(RemindersCompanion companion);
   Future<void> deleteReminder(int id);
   Future<void> toggleReminder(int id, bool isEnabled);
-  Future<int> reactivateExpiredSnoozes();
 
   /// Atomically claims a reminder arrival. Returns the number of rows changed:
   /// 1 when this call triggered the reminder, 0 when another path already did.
@@ -147,31 +146,6 @@ class ReminderLocalDatasourceImpl implements ReminderLocalDatasource {
       ),
     );
     debugPrint('[DATABASE] claimTrigger id=$id affected=$count');
-    return count;
-  }
-
-  @override
-  Future<int> reactivateExpiredSnoozes() async {
-    final now = DateTime.now();
-    final companion = RemindersCompanion(
-      status: const Value('active'),
-      isTriggered: const Value(false),
-      snoozedUntil: const Value(null),
-      updatedAt: Value(now),
-    );
-
-    final snoozedReminders = await (_db.select(_db.reminders)
-      ..where((t) => t.status.equals('snoozed') & t.snoozedUntil.isSmallerOrEqualValue(now))).get();
-
-    for (final r in snoozedReminders) {
-      await _logDiff(r.id, companion, 'reactivateExpiredSnoozes');
-    }
-
-    final query = _db.update(_db.reminders)
-      ..where((t) => t.status.equals('snoozed') & t.snoozedUntil.isSmallerOrEqualValue(now));
-    
-    final count = await query.write(companion);
-    debugPrint('[DATABASE] Reactivated $count reminder(s) Time=${now.toIso8601String()}');
     return count;
   }
 }

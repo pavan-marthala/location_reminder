@@ -45,9 +45,6 @@ class FakeReminderRepository implements ReminderRepository {
   Future<void> toggleReminder(int id, bool isEnabled) async {}
 
   @override
-  Future<int> reactivateExpiredSnoozes() async => 0;
-
-  @override
   Future<int> claimTrigger(int id, DateTime now) async => 0;
 }
 
@@ -59,7 +56,11 @@ class FakeAlarmService implements AlarmService {
   Future<void> init() async {}
 
   @override
-  Future<void> playAlarm([String? customPath]) async => playCalls++;
+  Future<void> playAlarm([String? tonePath, int? reminderId, String? title]) async =>
+      playCalls++;
+
+  @override
+  Future<int> pendingAlarmId() async => 0;
 
   @override
   Future<void> stopAlarm() async => stopCalls++;
@@ -78,7 +79,11 @@ class FakeBackgroundProtectionService implements BackgroundProtectionService {
   }
 
   @override
-  Future<bool> openAppPermissionSettings() async => true;
+  Future<bool> openAppPermissionSettings({String? permission}) async => true;
+  @override
+  Future<bool> canUseFullScreenIntent() async => true;
+  @override
+  Future<bool> openFullScreenIntentSettings() async => true;
 
   @override
   Future<DeviceInfo> getDeviceInfo() async => const DeviceInfo(
@@ -268,7 +273,7 @@ void main() {
     await tester.tap(find.text('SNOOZE FOR LATER'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.text('Snooze for 2 Minutes'));
+    await tester.tap(find.text('Snooze for 2 minutes'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 

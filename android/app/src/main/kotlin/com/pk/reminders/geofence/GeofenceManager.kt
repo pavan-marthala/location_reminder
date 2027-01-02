@@ -23,6 +23,7 @@ data class GeofenceSpec(
     val latitude: Double,
     val longitude: Double,
     val radiusMeters: Double,
+    val tone: String? = null,
 )
 
 /**
@@ -75,6 +76,7 @@ object GeofenceManager {
                     put("latitude", spec.latitude)
                     put("longitude", spec.longitude)
                     put("radiusMeters", spec.radiusMeters)
+                    put("tone", spec.tone ?: JSONObject.NULL)
                 },
             )
         }
@@ -100,6 +102,7 @@ object GeofenceManager {
                             latitude = obj.getDouble("latitude"),
                             longitude = obj.getDouble("longitude"),
                             radiusMeters = obj.optDouble("radiusMeters", 150.0),
+                            tone = obj.optString("tone", "").ifEmpty { null },
                         ),
                     )
                 }

@@ -12,7 +12,8 @@ part of 'validation_event.dart';
 T _$identity<T>(T value) => value;
 
 final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
+  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
+);
 
 /// @nodoc
 mixin _$ValidationEvent {
@@ -33,8 +34,7 @@ mixin _$ValidationEvent {
     required TResult Function(bool enabled) toggleVibration,
     required TResult Function(VibrationPattern pattern) changeVibrationPattern,
     required TResult Function() openAppSettings,
-  }) =>
-      throw _privateConstructorUsedError;
+  }) => throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initialize,
@@ -52,8 +52,7 @@ mixin _$ValidationEvent {
     TResult? Function(bool enabled)? toggleVibration,
     TResult? Function(VibrationPattern pattern)? changeVibrationPattern,
     TResult? Function()? openAppSettings,
-  }) =>
-      throw _privateConstructorUsedError;
+  }) => throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initialize,
@@ -72,40 +71,38 @@ mixin _$ValidationEvent {
     TResult Function(VibrationPattern pattern)? changeVibrationPattern,
     TResult Function()? openAppSettings,
     required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
+  }) => throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
-  }) =>
-      throw _privateConstructorUsedError;
+  }) => throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -117,16 +114,15 @@ mixin _$ValidationEvent {
     TResult? Function(ToggleVibration value)? toggleVibration,
     TResult? Function(ChangeVibrationPattern value)? changeVibrationPattern,
     TResult? Function(OpenAppSettings value)? openAppSettings,
-  }) =>
-      throw _privateConstructorUsedError;
+  }) => throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -139,15 +135,15 @@ mixin _$ValidationEvent {
     TResult Function(ChangeVibrationPattern value)? changeVibrationPattern,
     TResult Function(OpenAppSettings value)? openAppSettings,
     required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
+  }) => throw _privateConstructorUsedError;
 }
 
 /// @nodoc
 abstract class $ValidationEventCopyWith<$Res> {
   factory $ValidationEventCopyWith(
-          ValidationEvent value, $Res Function(ValidationEvent) then) =
-      _$ValidationEventCopyWithImpl<$Res, ValidationEvent>;
+    ValidationEvent value,
+    $Res Function(ValidationEvent) then,
+  ) = _$ValidationEventCopyWithImpl<$Res, ValidationEvent>;
 }
 
 /// @nodoc
@@ -164,8 +160,9 @@ class _$ValidationEventCopyWithImpl<$Res, $Val extends ValidationEvent>
 /// @nodoc
 abstract class _$$InitializeImplCopyWith<$Res> {
   factory _$$InitializeImplCopyWith(
-          _$InitializeImpl value, $Res Function(_$InitializeImpl) then) =
-      __$$InitializeImplCopyWithImpl<$Res>;
+    _$InitializeImpl value,
+    $Res Function(_$InitializeImpl) then,
+  ) = __$$InitializeImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
@@ -173,8 +170,9 @@ class __$$InitializeImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$InitializeImpl>
     implements _$$InitializeImplCopyWith<$Res> {
   __$$InitializeImplCopyWithImpl(
-      _$InitializeImpl _value, $Res Function(_$InitializeImpl) _then)
-      : super(_value, _then);
+    _$InitializeImpl _value,
+    $Res Function(_$InitializeImpl) _then,
+  ) : super(_value, _then);
 }
 
 /// @nodoc
@@ -271,23 +269,23 @@ class _$InitializeImpl implements Initialize {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return initialize(this);
@@ -298,10 +296,10 @@ class _$InitializeImpl implements Initialize {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -322,10 +320,10 @@ class _$InitializeImpl implements Initialize {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -353,20 +351,20 @@ abstract class Initialize implements ValidationEvent {
 /// @nodoc
 abstract class _$$RequestNotificationPermissionImplCopyWith<$Res> {
   factory _$$RequestNotificationPermissionImplCopyWith(
-          _$RequestNotificationPermissionImpl value,
-          $Res Function(_$RequestNotificationPermissionImpl) then) =
-      __$$RequestNotificationPermissionImplCopyWithImpl<$Res>;
+    _$RequestNotificationPermissionImpl value,
+    $Res Function(_$RequestNotificationPermissionImpl) then,
+  ) = __$$RequestNotificationPermissionImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
 class __$$RequestNotificationPermissionImplCopyWithImpl<$Res>
-    extends _$ValidationEventCopyWithImpl<$Res,
-        _$RequestNotificationPermissionImpl>
+    extends
+        _$ValidationEventCopyWithImpl<$Res, _$RequestNotificationPermissionImpl>
     implements _$$RequestNotificationPermissionImplCopyWith<$Res> {
   __$$RequestNotificationPermissionImplCopyWithImpl(
-      _$RequestNotificationPermissionImpl _value,
-      $Res Function(_$RequestNotificationPermissionImpl) _then)
-      : super(_value, _then);
+    _$RequestNotificationPermissionImpl _value,
+    $Res Function(_$RequestNotificationPermissionImpl) _then,
+  ) : super(_value, _then);
 }
 
 /// @nodoc
@@ -465,23 +463,23 @@ class _$RequestNotificationPermissionImpl
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return requestNotificationPermission(this);
@@ -492,10 +490,10 @@ class _$RequestNotificationPermissionImpl
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -516,10 +514,10 @@ class _$RequestNotificationPermissionImpl
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -548,9 +546,9 @@ abstract class RequestNotificationPermission implements ValidationEvent {
 /// @nodoc
 abstract class _$$TriggerTestNotificationImplCopyWith<$Res> {
   factory _$$TriggerTestNotificationImplCopyWith(
-          _$TriggerTestNotificationImpl value,
-          $Res Function(_$TriggerTestNotificationImpl) then) =
-      __$$TriggerTestNotificationImplCopyWithImpl<$Res>;
+    _$TriggerTestNotificationImpl value,
+    $Res Function(_$TriggerTestNotificationImpl) then,
+  ) = __$$TriggerTestNotificationImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
@@ -558,9 +556,9 @@ class __$$TriggerTestNotificationImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$TriggerTestNotificationImpl>
     implements _$$TriggerTestNotificationImplCopyWith<$Res> {
   __$$TriggerTestNotificationImplCopyWithImpl(
-      _$TriggerTestNotificationImpl _value,
-      $Res Function(_$TriggerTestNotificationImpl) _then)
-      : super(_value, _then);
+    _$TriggerTestNotificationImpl _value,
+    $Res Function(_$TriggerTestNotificationImpl) _then,
+  ) : super(_value, _then);
 }
 
 /// @nodoc
@@ -658,23 +656,23 @@ class _$TriggerTestNotificationImpl implements TriggerTestNotification {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return triggerTestNotification(this);
@@ -685,10 +683,10 @@ class _$TriggerTestNotificationImpl implements TriggerTestNotification {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -709,10 +707,10 @@ class _$TriggerTestNotificationImpl implements TriggerTestNotification {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -740,9 +738,9 @@ abstract class TriggerTestNotification implements ValidationEvent {
 /// @nodoc
 abstract class _$$RequestLocationPermissionImplCopyWith<$Res> {
   factory _$$RequestLocationPermissionImplCopyWith(
-          _$RequestLocationPermissionImpl value,
-          $Res Function(_$RequestLocationPermissionImpl) then) =
-      __$$RequestLocationPermissionImplCopyWithImpl<$Res>;
+    _$RequestLocationPermissionImpl value,
+    $Res Function(_$RequestLocationPermissionImpl) then,
+  ) = __$$RequestLocationPermissionImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
@@ -750,9 +748,9 @@ class __$$RequestLocationPermissionImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$RequestLocationPermissionImpl>
     implements _$$RequestLocationPermissionImplCopyWith<$Res> {
   __$$RequestLocationPermissionImplCopyWithImpl(
-      _$RequestLocationPermissionImpl _value,
-      $Res Function(_$RequestLocationPermissionImpl) _then)
-      : super(_value, _then);
+    _$RequestLocationPermissionImpl _value,
+    $Res Function(_$RequestLocationPermissionImpl) _then,
+  ) : super(_value, _then);
 }
 
 /// @nodoc
@@ -850,23 +848,23 @@ class _$RequestLocationPermissionImpl implements RequestLocationPermission {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return requestLocationPermission(this);
@@ -877,10 +875,10 @@ class _$RequestLocationPermissionImpl implements RequestLocationPermission {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -901,10 +899,10 @@ class _$RequestLocationPermissionImpl implements RequestLocationPermission {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -931,18 +929,20 @@ abstract class RequestLocationPermission implements ValidationEvent {
 
 /// @nodoc
 abstract class _$$FetchCurrentLocationImplCopyWith<$Res> {
-  factory _$$FetchCurrentLocationImplCopyWith(_$FetchCurrentLocationImpl value,
-          $Res Function(_$FetchCurrentLocationImpl) then) =
-      __$$FetchCurrentLocationImplCopyWithImpl<$Res>;
+  factory _$$FetchCurrentLocationImplCopyWith(
+    _$FetchCurrentLocationImpl value,
+    $Res Function(_$FetchCurrentLocationImpl) then,
+  ) = __$$FetchCurrentLocationImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
 class __$$FetchCurrentLocationImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$FetchCurrentLocationImpl>
     implements _$$FetchCurrentLocationImplCopyWith<$Res> {
-  __$$FetchCurrentLocationImplCopyWithImpl(_$FetchCurrentLocationImpl _value,
-      $Res Function(_$FetchCurrentLocationImpl) _then)
-      : super(_value, _then);
+  __$$FetchCurrentLocationImplCopyWithImpl(
+    _$FetchCurrentLocationImpl _value,
+    $Res Function(_$FetchCurrentLocationImpl) _then,
+  ) : super(_value, _then);
 }
 
 /// @nodoc
@@ -1040,23 +1040,23 @@ class _$FetchCurrentLocationImpl implements FetchCurrentLocation {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return fetchCurrentLocation(this);
@@ -1067,10 +1067,10 @@ class _$FetchCurrentLocationImpl implements FetchCurrentLocation {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -1091,10 +1091,10 @@ class _$FetchCurrentLocationImpl implements FetchCurrentLocation {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -1121,18 +1121,20 @@ abstract class FetchCurrentLocation implements ValidationEvent {
 
 /// @nodoc
 abstract class _$$ToggleLocationStreamImplCopyWith<$Res> {
-  factory _$$ToggleLocationStreamImplCopyWith(_$ToggleLocationStreamImpl value,
-          $Res Function(_$ToggleLocationStreamImpl) then) =
-      __$$ToggleLocationStreamImplCopyWithImpl<$Res>;
+  factory _$$ToggleLocationStreamImplCopyWith(
+    _$ToggleLocationStreamImpl value,
+    $Res Function(_$ToggleLocationStreamImpl) then,
+  ) = __$$ToggleLocationStreamImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
 class __$$ToggleLocationStreamImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$ToggleLocationStreamImpl>
     implements _$$ToggleLocationStreamImplCopyWith<$Res> {
-  __$$ToggleLocationStreamImplCopyWithImpl(_$ToggleLocationStreamImpl _value,
-      $Res Function(_$ToggleLocationStreamImpl) _then)
-      : super(_value, _then);
+  __$$ToggleLocationStreamImplCopyWithImpl(
+    _$ToggleLocationStreamImpl _value,
+    $Res Function(_$ToggleLocationStreamImpl) _then,
+  ) : super(_value, _then);
 }
 
 /// @nodoc
@@ -1230,23 +1232,23 @@ class _$ToggleLocationStreamImpl implements ToggleLocationStream {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return toggleLocationStream(this);
@@ -1257,10 +1259,10 @@ class _$ToggleLocationStreamImpl implements ToggleLocationStream {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -1281,10 +1283,10 @@ class _$ToggleLocationStreamImpl implements ToggleLocationStream {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -1312,8 +1314,9 @@ abstract class ToggleLocationStream implements ValidationEvent {
 /// @nodoc
 abstract class _$$StartAlarmImplCopyWith<$Res> {
   factory _$$StartAlarmImplCopyWith(
-          _$StartAlarmImpl value, $Res Function(_$StartAlarmImpl) then) =
-      __$$StartAlarmImplCopyWithImpl<$Res>;
+    _$StartAlarmImpl value,
+    $Res Function(_$StartAlarmImpl) then,
+  ) = __$$StartAlarmImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
@@ -1321,8 +1324,9 @@ class __$$StartAlarmImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$StartAlarmImpl>
     implements _$$StartAlarmImplCopyWith<$Res> {
   __$$StartAlarmImplCopyWithImpl(
-      _$StartAlarmImpl _value, $Res Function(_$StartAlarmImpl) _then)
-      : super(_value, _then);
+    _$StartAlarmImpl _value,
+    $Res Function(_$StartAlarmImpl) _then,
+  ) : super(_value, _then);
 }
 
 /// @nodoc
@@ -1419,23 +1423,23 @@ class _$StartAlarmImpl implements StartAlarm {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return startAlarm(this);
@@ -1446,10 +1450,10 @@ class _$StartAlarmImpl implements StartAlarm {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -1470,10 +1474,10 @@ class _$StartAlarmImpl implements StartAlarm {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -1501,8 +1505,9 @@ abstract class StartAlarm implements ValidationEvent {
 /// @nodoc
 abstract class _$$StopAlarmImplCopyWith<$Res> {
   factory _$$StopAlarmImplCopyWith(
-          _$StopAlarmImpl value, $Res Function(_$StopAlarmImpl) then) =
-      __$$StopAlarmImplCopyWithImpl<$Res>;
+    _$StopAlarmImpl value,
+    $Res Function(_$StopAlarmImpl) then,
+  ) = __$$StopAlarmImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
@@ -1510,8 +1515,9 @@ class __$$StopAlarmImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$StopAlarmImpl>
     implements _$$StopAlarmImplCopyWith<$Res> {
   __$$StopAlarmImplCopyWithImpl(
-      _$StopAlarmImpl _value, $Res Function(_$StopAlarmImpl) _then)
-      : super(_value, _then);
+    _$StopAlarmImpl _value,
+    $Res Function(_$StopAlarmImpl) _then,
+  ) : super(_value, _then);
 }
 
 /// @nodoc
@@ -1608,23 +1614,23 @@ class _$StopAlarmImpl implements StopAlarm {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return stopAlarm(this);
@@ -1635,10 +1641,10 @@ class _$StopAlarmImpl implements StopAlarm {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -1659,10 +1665,10 @@ class _$StopAlarmImpl implements StopAlarm {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -1690,9 +1696,9 @@ abstract class StopAlarm implements ValidationEvent {
 /// @nodoc
 abstract class _$$ToggleBackgroundServiceImplCopyWith<$Res> {
   factory _$$ToggleBackgroundServiceImplCopyWith(
-          _$ToggleBackgroundServiceImpl value,
-          $Res Function(_$ToggleBackgroundServiceImpl) then) =
-      __$$ToggleBackgroundServiceImplCopyWithImpl<$Res>;
+    _$ToggleBackgroundServiceImpl value,
+    $Res Function(_$ToggleBackgroundServiceImpl) then,
+  ) = __$$ToggleBackgroundServiceImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
@@ -1700,9 +1706,9 @@ class __$$ToggleBackgroundServiceImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$ToggleBackgroundServiceImpl>
     implements _$$ToggleBackgroundServiceImplCopyWith<$Res> {
   __$$ToggleBackgroundServiceImplCopyWithImpl(
-      _$ToggleBackgroundServiceImpl _value,
-      $Res Function(_$ToggleBackgroundServiceImpl) _then)
-      : super(_value, _then);
+    _$ToggleBackgroundServiceImpl _value,
+    $Res Function(_$ToggleBackgroundServiceImpl) _then,
+  ) : super(_value, _then);
 }
 
 /// @nodoc
@@ -1800,23 +1806,23 @@ class _$ToggleBackgroundServiceImpl implements ToggleBackgroundService {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return toggleBackgroundService(this);
@@ -1827,10 +1833,10 @@ class _$ToggleBackgroundServiceImpl implements ToggleBackgroundService {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -1851,10 +1857,10 @@ class _$ToggleBackgroundServiceImpl implements ToggleBackgroundService {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -1881,9 +1887,10 @@ abstract class ToggleBackgroundService implements ValidationEvent {
 
 /// @nodoc
 abstract class _$$UpdateBackgroundTickImplCopyWith<$Res> {
-  factory _$$UpdateBackgroundTickImplCopyWith(_$UpdateBackgroundTickImpl value,
-          $Res Function(_$UpdateBackgroundTickImpl) then) =
-      __$$UpdateBackgroundTickImplCopyWithImpl<$Res>;
+  factory _$$UpdateBackgroundTickImplCopyWith(
+    _$UpdateBackgroundTickImpl value,
+    $Res Function(_$UpdateBackgroundTickImpl) then,
+  ) = __$$UpdateBackgroundTickImplCopyWithImpl<$Res>;
   @useResult
   $Res call({Map<String, dynamic> data});
 }
@@ -1892,21 +1899,22 @@ abstract class _$$UpdateBackgroundTickImplCopyWith<$Res> {
 class __$$UpdateBackgroundTickImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$UpdateBackgroundTickImpl>
     implements _$$UpdateBackgroundTickImplCopyWith<$Res> {
-  __$$UpdateBackgroundTickImplCopyWithImpl(_$UpdateBackgroundTickImpl _value,
-      $Res Function(_$UpdateBackgroundTickImpl) _then)
-      : super(_value, _then);
+  __$$UpdateBackgroundTickImplCopyWithImpl(
+    _$UpdateBackgroundTickImpl _value,
+    $Res Function(_$UpdateBackgroundTickImpl) _then,
+  ) : super(_value, _then);
 
   @pragma('vm:prefer-inline')
   @override
-  $Res call({
-    Object? data = null,
-  }) {
-    return _then(_$UpdateBackgroundTickImpl(
-      data: null == data
-          ? _value._data
-          : data // ignore: cast_nullable_to_non_nullable
-              as Map<String, dynamic>,
-    ));
+  $Res call({Object? data = null}) {
+    return _then(
+      _$UpdateBackgroundTickImpl(
+        data: null == data
+            ? _value._data
+            : data // ignore: cast_nullable_to_non_nullable
+                  as Map<String, dynamic>,
+      ),
+    );
   }
 }
 
@@ -1914,7 +1922,7 @@ class __$$UpdateBackgroundTickImplCopyWithImpl<$Res>
 
 class _$UpdateBackgroundTickImpl implements UpdateBackgroundTick {
   const _$UpdateBackgroundTickImpl({required final Map<String, dynamic> data})
-      : _data = data;
+    : _data = data;
 
   final Map<String, dynamic> _data;
   @override
@@ -1945,9 +1953,11 @@ class _$UpdateBackgroundTickImpl implements UpdateBackgroundTick {
   @override
   @pragma('vm:prefer-inline')
   _$$UpdateBackgroundTickImplCopyWith<_$UpdateBackgroundTickImpl>
-      get copyWith =>
-          __$$UpdateBackgroundTickImplCopyWithImpl<_$UpdateBackgroundTickImpl>(
-              this, _$identity);
+  get copyWith =>
+      __$$UpdateBackgroundTickImplCopyWithImpl<_$UpdateBackgroundTickImpl>(
+        this,
+        _$identity,
+      );
 
   @override
   @optionalTypeArgs
@@ -2024,23 +2034,23 @@ class _$UpdateBackgroundTickImpl implements UpdateBackgroundTick {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return updateBackgroundTick(this);
@@ -2051,10 +2061,10 @@ class _$UpdateBackgroundTickImpl implements UpdateBackgroundTick {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -2075,10 +2085,10 @@ class _$UpdateBackgroundTickImpl implements UpdateBackgroundTick {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -2100,20 +2110,22 @@ class _$UpdateBackgroundTickImpl implements UpdateBackgroundTick {
 }
 
 abstract class UpdateBackgroundTick implements ValidationEvent {
-  const factory UpdateBackgroundTick(
-      {required final Map<String, dynamic> data}) = _$UpdateBackgroundTickImpl;
+  const factory UpdateBackgroundTick({
+    required final Map<String, dynamic> data,
+  }) = _$UpdateBackgroundTickImpl;
 
   Map<String, dynamic> get data;
   @JsonKey(ignore: true)
   _$$UpdateBackgroundTickImplCopyWith<_$UpdateBackgroundTickImpl>
-      get copyWith => throw _privateConstructorUsedError;
+  get copyWith => throw _privateConstructorUsedError;
 }
 
 /// @nodoc
 abstract class _$$ChangeAlarmToneImplCopyWith<$Res> {
-  factory _$$ChangeAlarmToneImplCopyWith(_$ChangeAlarmToneImpl value,
-          $Res Function(_$ChangeAlarmToneImpl) then) =
-      __$$ChangeAlarmToneImplCopyWithImpl<$Res>;
+  factory _$$ChangeAlarmToneImplCopyWith(
+    _$ChangeAlarmToneImpl value,
+    $Res Function(_$ChangeAlarmToneImpl) then,
+  ) = __$$ChangeAlarmToneImplCopyWithImpl<$Res>;
   @useResult
   $Res call({String path});
 }
@@ -2123,20 +2135,21 @@ class __$$ChangeAlarmToneImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$ChangeAlarmToneImpl>
     implements _$$ChangeAlarmToneImplCopyWith<$Res> {
   __$$ChangeAlarmToneImplCopyWithImpl(
-      _$ChangeAlarmToneImpl _value, $Res Function(_$ChangeAlarmToneImpl) _then)
-      : super(_value, _then);
+    _$ChangeAlarmToneImpl _value,
+    $Res Function(_$ChangeAlarmToneImpl) _then,
+  ) : super(_value, _then);
 
   @pragma('vm:prefer-inline')
   @override
-  $Res call({
-    Object? path = null,
-  }) {
-    return _then(_$ChangeAlarmToneImpl(
-      path: null == path
-          ? _value.path
-          : path // ignore: cast_nullable_to_non_nullable
-              as String,
-    ));
+  $Res call({Object? path = null}) {
+    return _then(
+      _$ChangeAlarmToneImpl(
+        path: null == path
+            ? _value.path
+            : path // ignore: cast_nullable_to_non_nullable
+                  as String,
+      ),
+    );
   }
 }
 
@@ -2169,7 +2182,9 @@ class _$ChangeAlarmToneImpl implements ChangeAlarmTone {
   @pragma('vm:prefer-inline')
   _$$ChangeAlarmToneImplCopyWith<_$ChangeAlarmToneImpl> get copyWith =>
       __$$ChangeAlarmToneImplCopyWithImpl<_$ChangeAlarmToneImpl>(
-          this, _$identity);
+        this,
+        _$identity,
+      );
 
   @override
   @optionalTypeArgs
@@ -2246,23 +2261,23 @@ class _$ChangeAlarmToneImpl implements ChangeAlarmTone {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return changeAlarmTone(this);
@@ -2273,10 +2288,10 @@ class _$ChangeAlarmToneImpl implements ChangeAlarmTone {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -2297,10 +2312,10 @@ class _$ChangeAlarmToneImpl implements ChangeAlarmTone {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -2333,9 +2348,10 @@ abstract class ChangeAlarmTone implements ValidationEvent {
 
 /// @nodoc
 abstract class _$$ToggleMonitoringImplCopyWith<$Res> {
-  factory _$$ToggleMonitoringImplCopyWith(_$ToggleMonitoringImpl value,
-          $Res Function(_$ToggleMonitoringImpl) then) =
-      __$$ToggleMonitoringImplCopyWithImpl<$Res>;
+  factory _$$ToggleMonitoringImplCopyWith(
+    _$ToggleMonitoringImpl value,
+    $Res Function(_$ToggleMonitoringImpl) then,
+  ) = __$$ToggleMonitoringImplCopyWithImpl<$Res>;
   @useResult
   $Res call({bool enabled});
 }
@@ -2344,21 +2360,22 @@ abstract class _$$ToggleMonitoringImplCopyWith<$Res> {
 class __$$ToggleMonitoringImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$ToggleMonitoringImpl>
     implements _$$ToggleMonitoringImplCopyWith<$Res> {
-  __$$ToggleMonitoringImplCopyWithImpl(_$ToggleMonitoringImpl _value,
-      $Res Function(_$ToggleMonitoringImpl) _then)
-      : super(_value, _then);
+  __$$ToggleMonitoringImplCopyWithImpl(
+    _$ToggleMonitoringImpl _value,
+    $Res Function(_$ToggleMonitoringImpl) _then,
+  ) : super(_value, _then);
 
   @pragma('vm:prefer-inline')
   @override
-  $Res call({
-    Object? enabled = null,
-  }) {
-    return _then(_$ToggleMonitoringImpl(
-      enabled: null == enabled
-          ? _value.enabled
-          : enabled // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ));
+  $Res call({Object? enabled = null}) {
+    return _then(
+      _$ToggleMonitoringImpl(
+        enabled: null == enabled
+            ? _value.enabled
+            : enabled // ignore: cast_nullable_to_non_nullable
+                  as bool,
+      ),
+    );
   }
 }
 
@@ -2391,7 +2408,9 @@ class _$ToggleMonitoringImpl implements ToggleMonitoring {
   @pragma('vm:prefer-inline')
   _$$ToggleMonitoringImplCopyWith<_$ToggleMonitoringImpl> get copyWith =>
       __$$ToggleMonitoringImplCopyWithImpl<_$ToggleMonitoringImpl>(
-          this, _$identity);
+        this,
+        _$identity,
+      );
 
   @override
   @optionalTypeArgs
@@ -2468,23 +2487,23 @@ class _$ToggleMonitoringImpl implements ToggleMonitoring {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return toggleMonitoring(this);
@@ -2495,10 +2514,10 @@ class _$ToggleMonitoringImpl implements ToggleMonitoring {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -2519,10 +2538,10 @@ class _$ToggleMonitoringImpl implements ToggleMonitoring {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -2555,9 +2574,10 @@ abstract class ToggleMonitoring implements ValidationEvent {
 
 /// @nodoc
 abstract class _$$ToggleVibrationImplCopyWith<$Res> {
-  factory _$$ToggleVibrationImplCopyWith(_$ToggleVibrationImpl value,
-          $Res Function(_$ToggleVibrationImpl) then) =
-      __$$ToggleVibrationImplCopyWithImpl<$Res>;
+  factory _$$ToggleVibrationImplCopyWith(
+    _$ToggleVibrationImpl value,
+    $Res Function(_$ToggleVibrationImpl) then,
+  ) = __$$ToggleVibrationImplCopyWithImpl<$Res>;
   @useResult
   $Res call({bool enabled});
 }
@@ -2567,20 +2587,21 @@ class __$$ToggleVibrationImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$ToggleVibrationImpl>
     implements _$$ToggleVibrationImplCopyWith<$Res> {
   __$$ToggleVibrationImplCopyWithImpl(
-      _$ToggleVibrationImpl _value, $Res Function(_$ToggleVibrationImpl) _then)
-      : super(_value, _then);
+    _$ToggleVibrationImpl _value,
+    $Res Function(_$ToggleVibrationImpl) _then,
+  ) : super(_value, _then);
 
   @pragma('vm:prefer-inline')
   @override
-  $Res call({
-    Object? enabled = null,
-  }) {
-    return _then(_$ToggleVibrationImpl(
-      enabled: null == enabled
-          ? _value.enabled
-          : enabled // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ));
+  $Res call({Object? enabled = null}) {
+    return _then(
+      _$ToggleVibrationImpl(
+        enabled: null == enabled
+            ? _value.enabled
+            : enabled // ignore: cast_nullable_to_non_nullable
+                  as bool,
+      ),
+    );
   }
 }
 
@@ -2613,7 +2634,9 @@ class _$ToggleVibrationImpl implements ToggleVibration {
   @pragma('vm:prefer-inline')
   _$$ToggleVibrationImplCopyWith<_$ToggleVibrationImpl> get copyWith =>
       __$$ToggleVibrationImplCopyWithImpl<_$ToggleVibrationImpl>(
-          this, _$identity);
+        this,
+        _$identity,
+      );
 
   @override
   @optionalTypeArgs
@@ -2690,23 +2713,23 @@ class _$ToggleVibrationImpl implements ToggleVibration {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return toggleVibration(this);
@@ -2717,10 +2740,10 @@ class _$ToggleVibrationImpl implements ToggleVibration {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -2741,10 +2764,10 @@ class _$ToggleVibrationImpl implements ToggleVibration {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -2778,9 +2801,9 @@ abstract class ToggleVibration implements ValidationEvent {
 /// @nodoc
 abstract class _$$ChangeVibrationPatternImplCopyWith<$Res> {
   factory _$$ChangeVibrationPatternImplCopyWith(
-          _$ChangeVibrationPatternImpl value,
-          $Res Function(_$ChangeVibrationPatternImpl) then) =
-      __$$ChangeVibrationPatternImplCopyWithImpl<$Res>;
+    _$ChangeVibrationPatternImpl value,
+    $Res Function(_$ChangeVibrationPatternImpl) then,
+  ) = __$$ChangeVibrationPatternImplCopyWithImpl<$Res>;
   @useResult
   $Res call({VibrationPattern pattern});
 }
@@ -2790,21 +2813,21 @@ class __$$ChangeVibrationPatternImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$ChangeVibrationPatternImpl>
     implements _$$ChangeVibrationPatternImplCopyWith<$Res> {
   __$$ChangeVibrationPatternImplCopyWithImpl(
-      _$ChangeVibrationPatternImpl _value,
-      $Res Function(_$ChangeVibrationPatternImpl) _then)
-      : super(_value, _then);
+    _$ChangeVibrationPatternImpl _value,
+    $Res Function(_$ChangeVibrationPatternImpl) _then,
+  ) : super(_value, _then);
 
   @pragma('vm:prefer-inline')
   @override
-  $Res call({
-    Object? pattern = null,
-  }) {
-    return _then(_$ChangeVibrationPatternImpl(
-      pattern: null == pattern
-          ? _value.pattern
-          : pattern // ignore: cast_nullable_to_non_nullable
-              as VibrationPattern,
-    ));
+  $Res call({Object? pattern = null}) {
+    return _then(
+      _$ChangeVibrationPatternImpl(
+        pattern: null == pattern
+            ? _value.pattern
+            : pattern // ignore: cast_nullable_to_non_nullable
+                  as VibrationPattern,
+      ),
+    );
   }
 }
 
@@ -2836,8 +2859,11 @@ class _$ChangeVibrationPatternImpl implements ChangeVibrationPattern {
   @override
   @pragma('vm:prefer-inline')
   _$$ChangeVibrationPatternImplCopyWith<_$ChangeVibrationPatternImpl>
-      get copyWith => __$$ChangeVibrationPatternImplCopyWithImpl<
-          _$ChangeVibrationPatternImpl>(this, _$identity);
+  get copyWith =>
+      __$$ChangeVibrationPatternImplCopyWithImpl<_$ChangeVibrationPatternImpl>(
+        this,
+        _$identity,
+      );
 
   @override
   @optionalTypeArgs
@@ -2914,23 +2940,23 @@ class _$ChangeVibrationPatternImpl implements ChangeVibrationPattern {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return changeVibrationPattern(this);
@@ -2941,10 +2967,10 @@ class _$ChangeVibrationPatternImpl implements ChangeVibrationPattern {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -2965,10 +2991,10 @@ class _$ChangeVibrationPatternImpl implements ChangeVibrationPattern {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,
@@ -2990,20 +3016,22 @@ class _$ChangeVibrationPatternImpl implements ChangeVibrationPattern {
 }
 
 abstract class ChangeVibrationPattern implements ValidationEvent {
-  const factory ChangeVibrationPattern(
-      {required final VibrationPattern pattern}) = _$ChangeVibrationPatternImpl;
+  const factory ChangeVibrationPattern({
+    required final VibrationPattern pattern,
+  }) = _$ChangeVibrationPatternImpl;
 
   VibrationPattern get pattern;
   @JsonKey(ignore: true)
   _$$ChangeVibrationPatternImplCopyWith<_$ChangeVibrationPatternImpl>
-      get copyWith => throw _privateConstructorUsedError;
+  get copyWith => throw _privateConstructorUsedError;
 }
 
 /// @nodoc
 abstract class _$$OpenAppSettingsImplCopyWith<$Res> {
-  factory _$$OpenAppSettingsImplCopyWith(_$OpenAppSettingsImpl value,
-          $Res Function(_$OpenAppSettingsImpl) then) =
-      __$$OpenAppSettingsImplCopyWithImpl<$Res>;
+  factory _$$OpenAppSettingsImplCopyWith(
+    _$OpenAppSettingsImpl value,
+    $Res Function(_$OpenAppSettingsImpl) then,
+  ) = __$$OpenAppSettingsImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
@@ -3011,8 +3039,9 @@ class __$$OpenAppSettingsImplCopyWithImpl<$Res>
     extends _$ValidationEventCopyWithImpl<$Res, _$OpenAppSettingsImpl>
     implements _$$OpenAppSettingsImplCopyWith<$Res> {
   __$$OpenAppSettingsImplCopyWithImpl(
-      _$OpenAppSettingsImpl _value, $Res Function(_$OpenAppSettingsImpl) _then)
-      : super(_value, _then);
+    _$OpenAppSettingsImpl _value,
+    $Res Function(_$OpenAppSettingsImpl) _then,
+  ) : super(_value, _then);
 }
 
 /// @nodoc
@@ -3109,23 +3138,23 @@ class _$OpenAppSettingsImpl implements OpenAppSettings {
   TResult map<TResult extends Object?>({
     required TResult Function(Initialize value) initialize,
     required TResult Function(RequestNotificationPermission value)
-        requestNotificationPermission,
+    requestNotificationPermission,
     required TResult Function(TriggerTestNotification value)
-        triggerTestNotification,
+    triggerTestNotification,
     required TResult Function(RequestLocationPermission value)
-        requestLocationPermission,
+    requestLocationPermission,
     required TResult Function(FetchCurrentLocation value) fetchCurrentLocation,
     required TResult Function(ToggleLocationStream value) toggleLocationStream,
     required TResult Function(StartAlarm value) startAlarm,
     required TResult Function(StopAlarm value) stopAlarm,
     required TResult Function(ToggleBackgroundService value)
-        toggleBackgroundService,
+    toggleBackgroundService,
     required TResult Function(UpdateBackgroundTick value) updateBackgroundTick,
     required TResult Function(ChangeAlarmTone value) changeAlarmTone,
     required TResult Function(ToggleMonitoring value) toggleMonitoring,
     required TResult Function(ToggleVibration value) toggleVibration,
     required TResult Function(ChangeVibrationPattern value)
-        changeVibrationPattern,
+    changeVibrationPattern,
     required TResult Function(OpenAppSettings value) openAppSettings,
   }) {
     return openAppSettings(this);
@@ -3136,10 +3165,10 @@ class _$OpenAppSettingsImpl implements OpenAppSettings {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(Initialize value)? initialize,
     TResult? Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult? Function(TriggerTestNotification value)? triggerTestNotification,
     TResult? Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult? Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult? Function(ToggleLocationStream value)? toggleLocationStream,
     TResult? Function(StartAlarm value)? startAlarm,
@@ -3160,10 +3189,10 @@ class _$OpenAppSettingsImpl implements OpenAppSettings {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(Initialize value)? initialize,
     TResult Function(RequestNotificationPermission value)?
-        requestNotificationPermission,
+    requestNotificationPermission,
     TResult Function(TriggerTestNotification value)? triggerTestNotification,
     TResult Function(RequestLocationPermission value)?
-        requestLocationPermission,
+    requestLocationPermission,
     TResult Function(FetchCurrentLocation value)? fetchCurrentLocation,
     TResult Function(ToggleLocationStream value)? toggleLocationStream,
     TResult Function(StartAlarm value)? startAlarm,

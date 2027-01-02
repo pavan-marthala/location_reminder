@@ -27,7 +27,7 @@ class AppTheme {
     final typography = isDark ? AppTypography.dark : AppTypography.light;
 
     return ThemeData(
-      fontFamily: 'Inter',
+      fontFamily: 'Manrope',
       useMaterial3: true,
       brightness: brightness,
     ).copyWith(
@@ -37,20 +37,12 @@ class AppTheme {
         brightness: brightness,
         primary: colors.primary,
         onPrimary: colors.white,
-        primaryContainer: isDark
-            ? const Color(0xFF2D2580)
-            : const Color(0xFFE4E2FA),
-        onPrimaryContainer: isDark
-            ? const Color(0xFFE4E2FA)
-            : const Color(0xFF1A1650),
+        primaryContainer: colors.primary100,
+        onPrimaryContainer: colors.primary900,
         secondary: colors.secondary,
-        onSecondary: colors.white,
-        secondaryContainer: isDark
-            ? const Color(0xFF7A1A4A)
-            : const Color(0xFFFFE0EE),
-        onSecondaryContainer: isDark
-            ? const Color(0xFFFFE0EE)
-            : const Color(0xFF4A0D2C),
+        onSecondary: const Color(0xFF14172E), // ink on honey
+        secondaryContainer: colors.secondary100,
+        onSecondaryContainer: colors.secondary900,
         surface: colors.surfaceLight,
         onSurface: colors.textPrimary,
         error: colors.error,
@@ -102,7 +94,7 @@ class AppTheme {
         color: colors.card,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(24),
           side: BorderSide(color: colors.border),
         ),
       ),
@@ -118,57 +110,50 @@ class AppTheme {
           backgroundColor: colors.primary,
           foregroundColor: colors.white,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: colors.border),
-          ),
-          textStyle: typography.button.copyWith(fontWeight: FontWeight.w700),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+          shape: const StadiumBorder(),
+          textStyle: typography.button,
         ),
       ),
 
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: colors.primary,
-          side: BorderSide(color: colors.primary, width: 2),
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(50),
-          ),
-          textStyle: typography.button.copyWith(fontWeight: FontWeight.w700),
+          side: BorderSide(color: colors.primary, width: 1.5),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+          shape: const StadiumBorder(),
+          textStyle: typography.button,
         ),
       ),
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: colors.primary,
-          textStyle: typography.button.copyWith(fontWeight: FontWeight.w600),
+          textStyle: typography.button.copyWith(letterSpacing: 0.2),
         ),
       ),
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark
-            ? Colors.white.withValues(alpha: 0.04)
-            : Colors.black.withValues(alpha: 0.04),
+        fillColor: colors.card,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 12,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: colors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: colors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: colors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: colors.error),
         ),
         hintStyle: TextStyle(color: colors.text4, fontSize: 13),
@@ -176,18 +161,33 @@ class AppTheme {
       ),
 
       chipTheme: ChipThemeData(
-        backgroundColor: isDark ? colors.primary50 : colors.primary50,
-        labelStyle: typography.labelLarge.copyWith(
-          color: colors.primary,
-          fontWeight: FontWeight.w500,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        backgroundColor: colors.primary100,
+        labelStyle: typography.labelMedium.copyWith(color: colors.primary),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
           side: BorderSide.none,
         ),
         side: BorderSide.none,
         selectedColor: colors.primary,
+      ),
+
+      // Honey "New reminder" button from the home screen
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colors.secondary,
+        foregroundColor: const Color(0xFF14172E),
+        elevation: 2,
+        shape: const StadiumBorder(),
+      ),
+
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStatePropertyAll(colors.white),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? colors.primary
+              : colors.inActiveStatus,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
 
       datePickerTheme: DatePickerThemeData(
@@ -220,14 +220,14 @@ class AppTheme {
         backgroundColor: colors.surfaceLight,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         ),
       ),
 
       dialogTheme: DialogThemeData(
         backgroundColor: colors.surfaceLight,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       ),
 
       snackBarTheme: SnackBarThemeData(
